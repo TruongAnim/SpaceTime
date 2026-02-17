@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/profile_controller.dart';
-import '../../../core/values/app_colors.dart'; // Assuming AppColors exists
+import '../../../core/values/app_colors.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
@@ -30,16 +30,49 @@ class ProfileView extends GetView<ProfileController> {
             children: [
               const SizedBox(height: 32),
               // Avatar
-              CircleAvatar(
-                radius: 60,
-                backgroundColor: AppColors.primary.withOpacity(0.2),
-                backgroundImage:
-                    (user?.photoURL != null && user!.photoURL!.isNotEmpty)
-                    ? NetworkImage(user.photoURL!)
-                    : null,
-                child: (user?.photoURL == null || user!.photoURL!.isEmpty)
-                    ? Icon(Icons.person, size: 60, color: AppColors.primary)
-                    : null,
+              Center(
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 60,
+                      backgroundColor: AppColors.primary.withOpacity(0.2),
+                      backgroundImage:
+                          (user?.photoURL != null && user!.photoURL!.isNotEmpty)
+                          ? NetworkImage(user.photoURL!)
+                          : null,
+                      child: (user?.photoURL == null || user!.photoURL!.isEmpty)
+                          ? Icon(
+                              Icons.person,
+                              size: 60,
+                              color: AppColors.primary,
+                            )
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: GestureDetector(
+                        onTap: controller.pickAndUploadAvatar,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.surface,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt,
+                            size: 20,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               // Name
