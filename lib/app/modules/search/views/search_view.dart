@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/search_app_controller.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
+class SearchView extends GetView<SearchAppController> {
+  const SearchView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: TextField(
+          controller: controller.searchController,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Search users...',
+            border: InputBorder.none,
+            hintStyle: TextStyle(color: Colors.white70),
+          ),
+          style: const TextStyle(color: Colors.white, fontSize: 18),
+        ),
+      ),
+      body: Obx(() {
+        if (controller.isLoading.value && controller.allUsers.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (controller.filteredUsers.isEmpty) {
+          return const Center(child: Text('No users found'));
+        }
+
+        return ListView.builder(
+          itemCount: controller.filteredUsers.length,
+          itemBuilder: (context, index) {
+            final user = controller.filteredUsers[index];
+            final userName = user.name ?? 'Unknown User';
+            final userEmail = user.email ?? 'No Email';
+            final userPhoto = user.photoUrl;
+
+            return ListTile(
+              leading: CircleAvatar(
+                backgroundImage: (userPhoto != null && userPhoto.isNotEmpty)
+                    ? CachedNetworkImageProvider(userPhoto)
+                    : null,
+                child: (userPhoto == null || userPhoto.isEmpty)
+                    ? Text(
+                        userName.isNotEmpty ? userName[0].toUpperCase() : '?',
+                      )
+                    : null,
+              ),
+              title: Text(userName),
+              subtitle: Text(userEmail),
+              onTap: () => controller.onUserTap(user),
+            );
+          },
+        );
+      }),
+    );
+  }
+}

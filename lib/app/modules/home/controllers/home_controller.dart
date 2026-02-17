@@ -29,7 +29,6 @@ class HomeController extends GetxController {
 
   // Allow creating a new chat (for now just a placeholder action or navigate to search)
   void startNewChat() {
-    // TODO: Implement user search to start chat
-    Get.snackbar('Coming Soon', 'User search feature is coming soon!');
+    Get.toNamed(Routes.SEARCH);
   }
 }
