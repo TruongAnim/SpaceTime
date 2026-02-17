@@ -10,6 +10,7 @@ abstract class Routes {
   static const HOME = _Paths.HOME;
   static const CHAT = _Paths.CHAT;
   static const SEARCH = _Paths.SEARCH;
+  static const PROFILE = _Paths.PROFILE;
 }
 
 abstract class _Paths {
@@ -19,4 +20,5 @@ abstract class _Paths {
   static const HOME = '/home';
   static const CHAT = '/chat';
   static const SEARCH = '/search';
+  static const PROFILE = '/profile';
 }

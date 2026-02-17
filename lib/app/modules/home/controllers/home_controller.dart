@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
@@ -10,9 +11,13 @@ class HomeController extends GetxController {
 
   final chatRooms = <ChatRoomModel>[].obs;
 
+  final user = Rxn<User>();
+
   @override
   void onInit() {
     super.onInit();
+    user.value = _authRepository.currentUser;
+    user.bindStream(_authRepository.authStateChanges);
     chatRooms.bindStream(
       _chatRepository.getChatRooms(_authRepository.currentUser!.uid),
     );
