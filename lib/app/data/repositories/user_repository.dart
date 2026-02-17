@@ -44,7 +44,7 @@ class UserRepositoryImpl implements UserRepository {
     final snapshot = await _firestore
         .collection('users')
         .where('name', isGreaterThanOrEqualTo: query)
-        .where('name', isLessThan: query + 'z')
+        .where('name', isLessThan: '${query}z')
         .get();
 
     return snapshot.docs.map((doc) => UserModel.fromJson(doc.data())).toList();

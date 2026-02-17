@@ -5,7 +5,7 @@ import '../controllers/chat_controller.dart';
 import '../../../data/models/message_model.dart';
 
 class ChatView extends GetView<ChatController> {
-  const ChatView({Key? key}) : super(key: key);
+  const ChatView({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,8 +84,7 @@ class MessageBubble extends StatelessWidget {
   final MessageModel message;
   final bool isMe;
 
-  const MessageBubble({Key? key, required this.message, required this.isMe})
-    : super(key: key);
+  const MessageBubble({super.key, required this.message, required this.isMe});
 
   @override
   Widget build(BuildContext context) {

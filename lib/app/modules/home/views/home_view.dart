@@ -5,7 +5,7 @@ import '../controllers/home_controller.dart';
 import '../../../data/models/chat_room_model.dart';
 
 class HomeView extends GetView<HomeController> {
-  const HomeView({Key? key}) : super(key: key);
+  const HomeView({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -48,8 +48,7 @@ class ChatRoomItem extends StatelessWidget {
   final ChatRoomModel room;
   final VoidCallback onTap;
 
-  const ChatRoomItem({Key? key, required this.room, required this.onTap})
-    : super(key: key);
+  const ChatRoomItem({super.key, required this.room, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
