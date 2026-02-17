@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
+import '../../../core/values/app_colors.dart';
 
 class LoginView extends GetView<AuthController> {
   const LoginView({super.key});
@@ -16,7 +17,7 @@ class LoginView extends GetView<AuthController> {
               const Icon(
                 Icons.mark_chat_unread_rounded, // Messenger-like icon
                 size: 80,
-                color: Colors.blue,
+                color: AppColors.primary,
               ),
               const SizedBox(height: 30),
               Obx(

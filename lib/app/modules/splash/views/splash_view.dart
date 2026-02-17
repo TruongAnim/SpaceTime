@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/splash_controller.dart';
+import '../../../core/values/app_colors.dart';
 
 class SplashView extends GetView<SplashController> {
   const SplashView({super.key});
@@ -19,7 +20,7 @@ class SplashView extends GetView<SplashController> {
                   const Icon(
                     Icons.rocket_launch,
                     size: 100,
-                    color: Colors.deepPurple,
+                    color: AppColors.primary,
                   ),
                   const SizedBox(height: 20),
                   Text(

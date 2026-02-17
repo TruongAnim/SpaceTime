@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/chat_controller.dart';
 import '../../../data/models/message_model.dart';
+import '../../../core/values/app_colors.dart';
 
 class ChatView extends GetView<ChatController> {
   const ChatView({super.key});
@@ -10,7 +11,9 @@ class ChatView extends GetView<ChatController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chat'), // Use proper name later
+        title: const Text('Chat'),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.text,
         actions: [
           IconButton(icon: const Icon(Icons.info_outline), onPressed: () {}),
         ],
@@ -39,26 +42,27 @@ class ChatView extends GetView<ChatController> {
   Widget _buildInputArea(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-      color: Colors.white,
+      color: AppColors.surface,
       child: SafeArea(
-        // Handle iPhone notch area
         child: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.image, color: Colors.blue),
+              icon: const Icon(Icons.image, color: AppColors.primary),
               onPressed: controller.pickImage,
             ),
             Expanded(
               child: TextField(
                 controller: controller.textController,
+                style: const TextStyle(color: AppColors.text),
                 decoration: InputDecoration(
                   hintText: 'Type a message...',
+                  hintStyle: const TextStyle(color: AppColors.textSecondary),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
                     borderSide: BorderSide.none,
                   ),
                   filled: true,
-                  fillColor: Colors.grey[200],
+                  fillColor: AppColors.inputBackground,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 10,
@@ -68,7 +72,7 @@ class ChatView extends GetView<ChatController> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.send, color: Colors.blue),
+              icon: const Icon(Icons.send, color: AppColors.primary),
               onPressed: () => controller.sendMessage(
                 content: controller.textController.text,
               ),
@@ -94,7 +98,7 @@ class MessageBubble extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
         decoration: BoxDecoration(
-          color: isMe ? Colors.blue : Colors.grey[300],
+          color: isMe ? AppColors.chatBubbleMe : AppColors.chatBubbleOther,
           borderRadius: BorderRadius.circular(16).copyWith(
             bottomRight: isMe ? Radius.zero : const Radius.circular(16),
             bottomLeft: !isMe ? Radius.zero : const Radius.circular(16),
@@ -120,7 +124,7 @@ class MessageBubble extends StatelessWidget {
     }
     return Text(
       message.content ?? '',
-      style: TextStyle(color: isMe ? Colors.white : Colors.black),
+      style: const TextStyle(color: AppColors.text),
     );
   }
 }

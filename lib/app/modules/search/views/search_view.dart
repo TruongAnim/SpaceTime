@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/search_app_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/values/app_colors.dart';
 
 class SearchView extends GetView<SearchAppController> {
   const SearchView({super.key});
@@ -10,15 +11,17 @@ class SearchView extends GetView<SearchAppController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        iconTheme: const IconThemeData(color: AppColors.text),
         title: TextField(
           controller: controller.searchController,
           autofocus: true,
           decoration: const InputDecoration(
             hintText: 'Search users...',
             border: InputBorder.none,
-            hintStyle: TextStyle(color: Colors.white70),
+            hintStyle: TextStyle(color: AppColors.textSecondary),
           ),
-          style: const TextStyle(color: Colors.white, fontSize: 18),
+          style: const TextStyle(color: AppColors.text, fontSize: 18),
         ),
       ),
       body: Obx(() {

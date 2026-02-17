@@ -12,7 +12,20 @@
           "package_name": "com.truonganim.spacetime"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1096439758435-58jbhosh6m932d0a037hinpnn4rceppk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.truonganim.spacetime",
+            "certificate_hash": "0853c9136d03826b2fe3b1038e26df8b3211d9e7"
+          }
+        },
+        {
+          "client_id": "1096439758435-8dv5mhp18i0sv2o6shhl8ktr9klfli85.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBlSZq8QHGivI6kx5ZtmBAkMYVGhfqQn2g"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1096439758435-8dv5mhp18i0sv2o6shhl8ktr9klfli85.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1096439758435-3matvcojt0nmnsdtf6re2q884mpevita.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.spacetime"
+              }
+            }
+          ]
         }
       }
     }

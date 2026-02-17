@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'app/routes/app_pages.dart';
 import 'app/bindings/initial_binding.dart';
+import 'app/core/values/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +17,22 @@ void main() async {
       getPages: AppPages.routes,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: const ColorScheme.dark(
+          primary: AppColors.primary,
+          secondary: AppColors.secondary,
+          surface: AppColors.surface,
+          error: AppColors.error,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.text,
+          elevation: 0,
+        ),
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(color: AppColors.text),
+          bodySmall: TextStyle(color: AppColors.textSecondary),
+        ),
         useMaterial3: true,
       ),
     ),
