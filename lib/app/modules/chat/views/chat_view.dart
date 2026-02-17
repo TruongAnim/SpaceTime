@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/chat_controller.dart';
 import '../../../data/models/message_model.dart';
 import '../../../core/values/app_colors.dart';
+import '../../common/widgets/custom_network_image.dart';
 
 class ChatView extends GetView<ChatController> {
   const ChatView({super.key});
@@ -111,15 +111,13 @@ class MessageBubble extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     if (message.type == MessageType.image) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: CachedNetworkImage(
-          imageUrl: message.content ?? '',
-          placeholder: (context, url) => const CircularProgressIndicator(),
-          errorWidget: (context, url, error) => const Icon(Icons.error),
-          width: 200,
-          fit: BoxFit.cover,
-        ),
+      return CustomNetworkImage(
+        imageUrl: message.content,
+        width: 200,
+        height: 200,
+        borderRadius: 8,
+        fit: BoxFit.cover,
+        errorIcon: Icons.broken_image,
       );
     }
     return Text(

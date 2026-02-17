@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/profile_controller.dart';
 import '../../../core/values/app_colors.dart';
+import '../../common/widgets/custom_network_image.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
@@ -33,20 +34,17 @@ class ProfileView extends GetView<ProfileController> {
               Center(
                 child: Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 60,
-                      backgroundColor: AppColors.primary.withOpacity(0.2),
-                      backgroundImage:
-                          (user?.photoURL != null && user!.photoURL!.isNotEmpty)
-                          ? NetworkImage(user.photoURL!)
-                          : null,
-                      child: (user?.photoURL == null || user!.photoURL!.isEmpty)
-                          ? Icon(
-                              Icons.person,
-                              size: 60,
-                              color: AppColors.primary,
-                            )
-                          : null,
+                    CustomNetworkImage(
+                      imageUrl: user?.photoURL,
+                      width: 120,
+                      height: 120,
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                      errorWidget: Icon(
+                        Icons.person,
+                        size: 60,
+                        color: AppColors.primary,
+                      ),
                     ),
                     Positioned(
                       bottom: 0,
@@ -89,7 +87,7 @@ class ProfileView extends GetView<ProfileController> {
                 user?.email ?? 'No Email',
                 style: TextStyle(
                   fontSize: 16,
-                  color: AppColors.text.withOpacity(0.6),
+                  color: AppColors.text.withValues(alpha: 0.6),
                 ),
               ),
               const SizedBox(height: 32),

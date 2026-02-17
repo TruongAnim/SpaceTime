@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/search_app_controller.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import '../../common/widgets/custom_network_image.dart';
 import '../../../core/values/app_colors.dart';
 
 class SearchView extends GetView<SearchAppController> {
@@ -42,15 +42,21 @@ class SearchView extends GetView<SearchAppController> {
             final userPhoto = user.photoUrl;
 
             return ListTile(
-              leading: CircleAvatar(
-                backgroundImage: (userPhoto != null && userPhoto.isNotEmpty)
-                    ? CachedNetworkImageProvider(userPhoto)
-                    : null,
-                child: (userPhoto == null || userPhoto.isEmpty)
-                    ? Text(
-                        userName.isNotEmpty ? userName[0].toUpperCase() : '?',
-                      )
-                    : null,
+              leading: CustomNetworkImage(
+                imageUrl: userPhoto,
+                width: 40,
+                height: 40,
+                shape: BoxShape.circle,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                errorWidget: Center(
+                  child: Text(
+                    userName.isNotEmpty ? userName[0].toUpperCase() : '?',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
               ),
               title: Text(userName),
               subtitle: Text(userEmail),

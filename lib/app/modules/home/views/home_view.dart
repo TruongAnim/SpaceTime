@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../controllers/home_controller.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../core/values/app_colors.dart';
+import '../../common/widgets/custom_network_image.dart';
 
 import '../../../routes/app_pages.dart';
 
@@ -27,16 +28,17 @@ class HomeView extends GetView<HomeController> {
               onTap: () => Get.toNamed(Routes.PROFILE),
               child: Obx(() {
                 final user = controller.user.value;
-                return CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.primary.withOpacity(0.2),
-                  backgroundImage:
-                      (user?.photoURL != null && user!.photoURL!.isNotEmpty)
-                      ? NetworkImage(user.photoURL!)
-                      : null,
-                  child: (user?.photoURL == null || user!.photoURL!.isEmpty)
-                      ? Icon(Icons.person, size: 20, color: AppColors.primary)
-                      : null,
+                return CustomNetworkImage(
+                  imageUrl: user?.photoURL,
+                  width: 36,
+                  height: 36,
+                  shape: BoxShape.circle,
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                  errorWidget: Icon(
+                    Icons.person,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
                 );
               }),
             ),
