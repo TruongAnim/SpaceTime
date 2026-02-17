@@ -1,0 +1,60 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../data/models/message_model.dart';
+import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/chat_repository.dart';
+
+class ChatController extends GetxController {
+  final ChatRepository _chatRepository = Get.find<ChatRepository>();
+  final AuthRepository _authRepository = Get.find<AuthRepository>();
+
+  late String chatId;
+  late String currentUserId;
+  final messages = <MessageModel>[].obs;
+  final textController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void onInit() {
+    super.onInit();
+    chatId = Get.arguments as String;
+    currentUserId = _authRepository.currentUser!.uid;
+    messages.bindStream(_chatRepository.getMessages(chatId));
+  }
+
+  void sendMessage({
+    String? content,
+    MessageType type = MessageType.text,
+    String? url,
+  }) async {
+    if ((content == null || content.trim().isEmpty) && url == null) return;
+
+    final message = MessageModel(
+      senderId: currentUserId,
+      content: url ?? content,
+      type: type,
+      createdAt: DateTime.now(),
+      isRead: false,
+    );
+
+    // Clear input immediately if text
+    if (type == MessageType.text) {
+      textController.clear();
+    }
+
+    await _chatRepository.sendMessage(chatId, message);
+  }
+
+  Future<void> pickImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      final File file = File(image.path);
+      String path =
+          'chat_images/$chatId/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
+      String downloadUrl = await _chatRepository.uploadFile(file, path);
+      sendMessage(url: downloadUrl, type: MessageType.image);
+    }
+  }
+}
