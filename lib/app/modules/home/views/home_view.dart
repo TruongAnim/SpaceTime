@@ -32,7 +32,7 @@ class HomeView extends GetView<HomeController> {
                   backgroundColor: AppColors.primary.withOpacity(0.2),
                   backgroundImage:
                       (user?.photoURL != null && user!.photoURL!.isNotEmpty)
-                      ? NetworkImage(user!.photoURL!)
+                      ? NetworkImage(user.photoURL!)
                       : null,
                   child: (user?.photoURL == null || user!.photoURL!.isEmpty)
                       ? Icon(Icons.person, size: 20, color: AppColors.primary)

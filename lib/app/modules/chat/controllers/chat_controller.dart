@@ -6,9 +6,13 @@ import '../../../data/models/message_model.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
 
+import '../../common/controllers/file_upload_controller.dart';
+
 class ChatController extends GetxController {
   final ChatRepository _chatRepository = Get.find<ChatRepository>();
   final AuthRepository _authRepository = Get.find<AuthRepository>();
+  final FileUploadController _fileUploadController =
+      Get.find<FileUploadController>();
 
   late String chatId;
   late String currentUserId;
@@ -53,8 +57,12 @@ class ChatController extends GetxController {
       final File file = File(image.path);
       String path =
           'chat_images/$chatId/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
-      String downloadUrl = await _chatRepository.uploadFile(file, path);
-      sendMessage(url: downloadUrl, type: MessageType.image);
+
+      String? downloadUrl = await _fileUploadController.uploadFile(file, path);
+
+      if (downloadUrl != null) {
+        sendMessage(url: downloadUrl, type: MessageType.image);
+      }
     }
   }
 }

@@ -1,6 +1,5 @@
-import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+
 import '../models/message_model.dart';
 import '../models/chat_room_model.dart';
 
@@ -8,14 +7,12 @@ abstract class ChatRepository {
   Stream<List<ChatRoomModel>> getChatRooms(String userId);
   Stream<List<MessageModel>> getMessages(String chatRoomId);
   Future<void> sendMessage(String chatRoomId, MessageModel message);
-  Future<String> uploadFile(File file, String path);
   Future<void> createChatRoom(ChatRoomModel chatRoom);
   Future<ChatRoomModel?> getChatRoomById(String chatRoomId);
 }
 
 class ChatRepositoryImpl implements ChatRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   @override
   Stream<List<ChatRoomModel>> getChatRooms(String userId) {
@@ -63,14 +60,6 @@ class ChatRepositoryImpl implements ChatRepository {
           : 'Sent a ${message.type.toString().split('.').last}',
       'lastMessageTime': message.createdAt?.millisecondsSinceEpoch,
     });
-  }
-
-  @override
-  Future<String> uploadFile(File file, String path) async {
-    final ref = _storage.ref().child(path);
-    final uploadTask = ref.putFile(file);
-    final snapshot = await uploadTask.whenComplete(() => {});
-    return await snapshot.ref.getDownloadURL();
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'app/routes/app_pages.dart';
 import 'app/bindings/initial_binding.dart';
 import 'app/core/values/app_colors.dart';
+import 'app/modules/common/widgets/file_upload_overlay.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,7 @@ void main() async {
           surface: AppColors.surface,
           error: AppColors.error,
         ),
+
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.surface,
           foregroundColor: AppColors.text,
@@ -35,6 +37,9 @@ void main() async {
         ),
         useMaterial3: true,
       ),
+      builder: (context, child) {
+        return Stack(children: [child!, const FileUploadOverlay()]);
+      },
     ),
   );
 }
