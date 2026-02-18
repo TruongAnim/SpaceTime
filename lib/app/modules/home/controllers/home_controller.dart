@@ -10,6 +10,13 @@ class HomeController extends GetxController {
   final AuthRepository _authRepository = Get.find<AuthRepository>();
 
   final chatRooms = <ChatRoomModel>[].obs;
+  final RxInt selectedIndex = 0.obs;
+
+  List<ChatRoomModel> get multiUserRooms =>
+      chatRooms.where((room) => (room.users?.length ?? 0) >= 2).toList();
+
+  List<ChatRoomModel> get selfChatRooms =>
+      chatRooms.where((room) => (room.users?.length ?? 0) == 1).toList();
 
   final user = Rxn<User>();
 
@@ -21,6 +28,10 @@ class HomeController extends GetxController {
     chatRooms.bindStream(
       _chatRepository.getChatRooms(_authRepository.currentUser!.uid),
     );
+  }
+
+  void changeTab(int index) {
+    selectedIndex.value = index;
   }
 
   void openChat(String chatId) {

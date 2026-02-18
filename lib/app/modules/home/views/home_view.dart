@@ -45,16 +45,47 @@ class HomeView extends GetView<HomeController> {
           ),
         ],
       ),
-      body: Obx(
-        () => ListView.builder(
-          itemCount: controller.chatRooms.length,
+      body: Obx(() {
+        final currentList = controller.selectedIndex.value == 0
+            ? controller.multiUserRooms
+            : controller.selfChatRooms;
+
+        if (currentList.isEmpty) {
+          return Center(
+            child: Text(
+              controller.selectedIndex.value == 0
+                  ? 'No conversations yet'
+                  : 'No self-chat yet',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          );
+        }
+
+        return ListView.builder(
+          itemCount: currentList.length,
           itemBuilder: (context, index) {
-            final room = controller.chatRooms[index];
+            final room = currentList[index];
             return ChatRoomItem(
               room: room,
               onTap: () => controller.openChat(room.id!),
             );
           },
+        );
+      }),
+      bottomNavigationBar: Obx(
+        () => BottomNavigationBar(
+          currentIndex: controller.selectedIndex.value,
+          onTap: controller.changeTab,
+          backgroundColor: AppColors.surface,
+          selectedItemColor: AppColors.primary,
+          unselectedItemColor: AppColors.textSecondary,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat),
+              label: 'Conversations',
+            ),
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Myself'),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
