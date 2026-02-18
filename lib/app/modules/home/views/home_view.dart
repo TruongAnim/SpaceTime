@@ -49,16 +49,28 @@ class HomeView extends GetView<HomeController> {
       body: Stack(
         children: [
           Obx(() {
-            final currentList = controller.selectedIndex.value == 0
-                ? controller.multiUserRooms
-                : controller.selfChatRooms;
+            final List<ChatRoomModel> currentList;
+            if (controller.selectedIndex.value == 0) {
+              currentList = controller.multiUserRooms;
+            } else if (controller.selectedIndex.value == 1) {
+              currentList = controller.selfChatRooms;
+            } else {
+              currentList = controller.lockedRooms;
+            }
 
             if (currentList.isEmpty) {
+              String message;
+              if (controller.selectedIndex.value == 0) {
+                message = 'No conversations yet';
+              } else if (controller.selectedIndex.value == 1) {
+                message = 'No self-chat yet';
+              } else {
+                message = 'No locked chats';
+              }
+
               return Center(
                 child: Text(
-                  controller.selectedIndex.value == 0
-                      ? 'No conversations yet'
-                      : 'No self-chat yet',
+                  message,
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               );
@@ -91,12 +103,17 @@ class HomeView extends GetView<HomeController> {
               label: 'Conversations',
             ),
             BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Myself'),
+            BottomNavigationBarItem(icon: Icon(Icons.lock), label: 'Locked'),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: controller.startNewChat,
-        child: const Icon(Icons.edit),
+      floatingActionButton: Obx(
+        () => controller.selectedIndex.value != 2
+            ? FloatingActionButton(
+                onPressed: controller.startNewChat,
+                child: const Icon(Icons.edit),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }

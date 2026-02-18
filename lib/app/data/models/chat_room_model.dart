@@ -7,6 +7,7 @@ class ChatRoomModel {
   String? targetUserId;
   String? name;
   String? thumb;
+  bool? isLocked;
 
   ChatRoomModel({
     this.id,
@@ -17,6 +18,7 @@ class ChatRoomModel {
     this.targetUserId,
     this.name,
     this.thumb,
+    this.isLocked,
   });
 
   ChatRoomModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,7 @@ class ChatRoomModel {
     targetUserId = json['targetUserId'];
     name = json['name'];
     thumb = json['thumb'];
+    isLocked = json['isLocked'];
   }
 
   Map<String, dynamic> toJson() {
@@ -46,6 +49,7 @@ class ChatRoomModel {
     data['targetUserId'] = targetUserId;
     data['name'] = name;
     data['thumb'] = thumb;
+    data['isLocked'] = isLocked;
     return data;
   }
 }
