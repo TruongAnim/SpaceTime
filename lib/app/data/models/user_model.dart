@@ -5,6 +5,7 @@ class UserModel {
   String? photoUrl;
   bool? isOnline;
   DateTime? lastActive;
+  String? pin;
 
   UserModel({
     this.uid,
@@ -13,6 +14,7 @@ class UserModel {
     this.photoUrl,
     this.isOnline,
     this.lastActive,
+    this.pin,
   });
 
   UserModel.fromJson(Map<String, dynamic> json) {
@@ -24,6 +26,7 @@ class UserModel {
     lastActive = json['lastActive'] != null
         ? DateTime.fromMillisecondsSinceEpoch(json['lastActive'])
         : null;
+    pin = json['pin'];
   }
 
   Map<String, dynamic> toJson() {
@@ -36,6 +39,7 @@ class UserModel {
     if (lastActive != null) {
       data['lastActive'] = lastActive!.millisecondsSinceEpoch;
     }
+    data['pin'] = pin;
     return data;
   }
 }

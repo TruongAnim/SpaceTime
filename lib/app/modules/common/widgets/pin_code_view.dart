@@ -4,8 +4,13 @@ import '../../../core/values/app_colors.dart';
 
 class PinCodeView extends StatefulWidget {
   final VoidCallback onSuccess;
+  final String correctPin;
 
-  const PinCodeView({super.key, required this.onSuccess});
+  const PinCodeView({
+    super.key,
+    required this.onSuccess,
+    required this.correctPin,
+  });
 
   @override
   State<PinCodeView> createState() => _PinCodeViewState();
@@ -13,16 +18,8 @@ class PinCodeView extends StatefulWidget {
 
 class _PinCodeViewState extends State<PinCodeView> {
   String currentPin = '';
-  // Default PIN is 1111 for now
-  final String correctPin = '1111';
-  DateTime? lastErrorTime;
 
   void _onDigitPress(String digit) {
-    if (lastErrorTime != null &&
-        DateTime.now().difference(lastErrorTime!).inSeconds < 2) {
-      return;
-    }
-
     if (currentPin.length < 4) {
       setState(() {
         currentPin += digit;
@@ -42,20 +39,24 @@ class _PinCodeViewState extends State<PinCodeView> {
   }
 
   void _checkPin() {
-    if (currentPin == correctPin) {
+    if (currentPin == widget.correctPin) {
       widget.onSuccess();
     } else {
-      lastErrorTime = DateTime.now();
-      Get.snackbar(
-        'Error',
-        'Incorrect PIN',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-        duration: const Duration(seconds: 1),
+      Get.defaultDialog(
+        title: 'Error',
+        middleText: 'Incorrect PIN',
+        backgroundColor: AppColors.surface,
+        titleStyle: const TextStyle(color: AppColors.text),
+        middleTextStyle: const TextStyle(color: AppColors.textSecondary),
+        confirmTextColor: Colors.white,
+        buttonColor: AppColors.primary,
+        onConfirm: () {
+          Get.back(); // Close dialog
+          setState(() {
+            currentPin = '';
+          });
+        }, // Confirm button
       );
-      setState(() {
-        currentPin = '';
-      });
     }
   }
 
