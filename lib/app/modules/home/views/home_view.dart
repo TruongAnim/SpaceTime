@@ -5,6 +5,7 @@ import '../controllers/home_controller.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../core/values/app_colors.dart';
 import '../../common/widgets/custom_network_image.dart';
+import '../../common/widgets/file_upload_overlay.dart';
 
 import '../../../routes/app_pages.dart';
 
@@ -45,33 +46,38 @@ class HomeView extends GetView<HomeController> {
           ),
         ],
       ),
-      body: Obx(() {
-        final currentList = controller.selectedIndex.value == 0
-            ? controller.multiUserRooms
-            : controller.selfChatRooms;
+      body: Stack(
+        children: [
+          Obx(() {
+            final currentList = controller.selectedIndex.value == 0
+                ? controller.multiUserRooms
+                : controller.selfChatRooms;
 
-        if (currentList.isEmpty) {
-          return Center(
-            child: Text(
-              controller.selectedIndex.value == 0
-                  ? 'No conversations yet'
-                  : 'No self-chat yet',
-              style: const TextStyle(color: AppColors.textSecondary),
-            ),
-          );
-        }
+            if (currentList.isEmpty) {
+              return Center(
+                child: Text(
+                  controller.selectedIndex.value == 0
+                      ? 'No conversations yet'
+                      : 'No self-chat yet',
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              );
+            }
 
-        return ListView.builder(
-          itemCount: currentList.length,
-          itemBuilder: (context, index) {
-            final room = currentList[index];
-            return ChatRoomItem(
-              room: room,
-              onTap: () => controller.openChat(room.id!),
+            return ListView.builder(
+              itemCount: currentList.length,
+              itemBuilder: (context, index) {
+                final room = currentList[index];
+                return ChatRoomItem(
+                  room: room,
+                  onTap: () => controller.openChat(room.id!),
+                );
+              },
             );
-          },
-        );
-      }),
+          }),
+          const FileUploadOverlay(),
+        ],
+      ),
       bottomNavigationBar: Obx(
         () => BottomNavigationBar(
           currentIndex: controller.selectedIndex.value,

@@ -4,6 +4,7 @@ import '../../../data/models/chat_room_model.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
 import '../../../routes/app_pages.dart';
+import '../widgets/create_self_chat_dialog.dart';
 
 class HomeController extends GetxController {
   final ChatRepository _chatRepository = Get.find<ChatRepository>();
@@ -43,8 +44,37 @@ class HomeController extends GetxController {
     Get.offAllNamed(Routes.LOGIN);
   }
 
-  // Allow creating a new chat (for now just a placeholder action or navigate to search)
   void startNewChat() {
-    Get.toNamed(Routes.SEARCH);
+    if (selectedIndex.value == 1) {
+      _showSelfChatDialog();
+    } else {
+      Get.toNamed(Routes.SEARCH);
+    }
+  }
+
+  void _showSelfChatDialog() {
+    Get.dialog(
+      CreateSelfChatDialog(
+        onCreate: (name, thumb) async {
+          final String chatRoomId = DateTime.now().millisecondsSinceEpoch
+              .toString();
+          final String currentUid = _authRepository.currentUser!.uid;
+
+          final newRoom = ChatRoomModel(
+            id: chatRoomId,
+            users: [currentUid],
+            lastMessage: '',
+            lastMessageTime: DateTime.now(),
+            unreadCount: {currentUid: 0},
+            name: name,
+            thumb: thumb,
+            targetUserId: currentUid, // It's a self chat
+          );
+
+          await _chatRepository.createChatRoom(newRoom);
+          openChat(chatRoomId);
+        },
+      ),
+    );
   }
 }
