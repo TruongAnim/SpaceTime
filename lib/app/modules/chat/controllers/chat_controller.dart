@@ -81,9 +81,15 @@ class ChatController extends GetxController {
 
       if (downloadUrl != null) {
         final isImage = AppUtil.isImage(fileData.name);
+        final isVideo = AppUtil.isVideo(fileData.name);
+
+        MessageType type = MessageType.file;
+        if (isImage) type = MessageType.image;
+        if (isVideo) type = MessageType.video;
+
         sendMessage(
           url: downloadUrl,
-          type: isImage ? MessageType.image : MessageType.file,
+          type: type,
           fileName: fileData.name,
           fileSize: fileData.size,
         );

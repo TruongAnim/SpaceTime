@@ -175,8 +175,16 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
+    if (message.type == null || message.type == MessageType.text) {
+      return Text(
+        message.content ?? '',
+        style: const TextStyle(color: AppColors.text),
+      );
+    }
+
+    Widget contentWidget;
     if (message.type == MessageType.image) {
-      return Stack(
+      contentWidget = Stack(
         children: [
           CustomNetworkImage(
             imageUrl: message.content,
@@ -204,8 +212,9 @@ class MessageBubble extends StatelessWidget {
             ),
         ],
       );
-    } else if (message.type == MessageType.file) {
-      return Container(
+    } else {
+      // Audio, Video, File
+      contentWidget = Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: AppColors.background.withValues(alpha: 0.1),
@@ -215,7 +224,9 @@ class MessageBubble extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              AppUtil.getFileIcon(message.fileName ?? ''),
+              message.type == MessageType.video
+                  ? Icons.play_circle_fill
+                  : AppUtil.getFileIcon(message.fileName ?? ''),
               color: AppColors.text,
               size: 32,
             ),
@@ -225,7 +236,10 @@ class MessageBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    message.fileName ?? 'Unknown file',
+                    message.fileName ??
+                        (message.type == MessageType.video
+                            ? 'Video'
+                            : 'Unknown file'),
                     style: const TextStyle(
                       color: AppColors.text,
                       fontWeight: FontWeight.bold,
@@ -233,13 +247,14 @@ class MessageBubble extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    AppUtil.formatSize(message.fileSize ?? 0),
-                    style: TextStyle(
-                      color: AppColors.text.withValues(alpha: 0.7),
-                      fontSize: 12,
+                  if (message.fileSize != null)
+                    Text(
+                      AppUtil.formatSize(message.fileSize!),
+                      style: TextStyle(
+                        color: AppColors.text.withValues(alpha: 0.7),
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -247,9 +262,12 @@ class MessageBubble extends StatelessWidget {
         ),
       );
     }
-    return Text(
-      message.content ?? '',
-      style: const TextStyle(color: AppColors.text),
+
+    return GestureDetector(
+      onTap: () {
+        Get.toNamed(Routes.PREVIEW, arguments: message);
+      },
+      child: contentWidget,
     );
   }
 }

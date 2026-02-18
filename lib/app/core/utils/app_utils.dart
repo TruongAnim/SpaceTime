@@ -14,6 +14,11 @@ class AppUtil {
     ].contains(extension);
   }
 
+  static bool isVideo(String path) {
+    final extension = path.split('.').last.toLowerCase();
+    return ['mp4', 'mkv', 'mov', 'avi', 'webm'].contains(extension);
+  }
+
   static String sanitizeFileName(String fileName) {
     return fileName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
   }
