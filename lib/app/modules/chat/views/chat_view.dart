@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/chat_controller.dart';
 import '../../../data/models/message_model.dart';
 import '../../../core/values/app_colors.dart';
+import 'package:intl/intl.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/widgets/custom_network_image.dart';
 
@@ -135,9 +136,34 @@ class MessageBubble extends StatelessWidget {
             bottomLeft: !isMe ? Radius.zero : const Radius.circular(16),
           ),
         ),
-        child: _buildContent(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildContent(context),
+            const SizedBox(height: 4),
+            if (message.createdAt != null)
+              Text(
+                _formatTime(message.createdAt!),
+                style: TextStyle(
+                  color: AppColors.text.withValues(alpha: 0.6),
+                  fontSize: 10,
+                ),
+              ),
+          ],
+        ),
       ),
     );
+  }
+
+  String _formatTime(DateTime time) {
+    if (time.day == DateTime.now().day &&
+        time.month == DateTime.now().month &&
+        time.year == DateTime.now().year) {
+      return DateFormat('HH:mm').format(time);
+    } else {
+      return DateFormat('dd/MM/yy').format(time);
+    }
   }
 
   Widget _buildContent(BuildContext context) {
