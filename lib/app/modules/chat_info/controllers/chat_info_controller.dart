@@ -6,6 +6,7 @@ import 'dart:io';
 import '../../../core/values/app_colors.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../data/repositories/chat_repository.dart';
+import '../../../routes/app_pages.dart';
 import '../../common/controllers/file_upload_controller.dart';
 import '../../common/widgets/pin_code_view.dart';
 import '../../common/widgets/set_pin_view.dart';
@@ -147,5 +148,36 @@ class ChatInfoController extends GetxController {
         colorText: Colors.white,
       );
     }
+  }
+
+  void deleteChat() {
+    Get.defaultDialog(
+      title: "Delete Chat",
+      middleText:
+          "Are you sure you want to delete this chat room? This action cannot be undone.",
+      backgroundColor: AppColors.surface,
+      titleStyle: const TextStyle(
+        color: AppColors.text,
+        fontWeight: FontWeight.bold,
+      ),
+      middleTextStyle: const TextStyle(color: AppColors.textSecondary),
+      textCancel: "Cancel",
+      textConfirm: "Delete",
+      confirmTextColor: Colors.white,
+      buttonColor: Colors.red,
+      onConfirm: () async {
+        Get.back(); // Close dialog first
+        await _chatRepository.deleteChatRoom(room.value.id!);
+        // Navigate back to home. Since we are in chat_info, we need to go back possibly twice (chat_info -> chat -> home)
+        // Or just offAllNamed
+        Get.offAllNamed(Routes.HOME);
+        Get.snackbar(
+          "Success",
+          "Chat room deleted",
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+      },
+    );
   }
 }

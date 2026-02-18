@@ -16,6 +16,22 @@ class ChatInfoView extends GetView<ChatInfoController> {
         title: const Text('Chat Info'),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.text,
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'delete') {
+                controller.deleteChat();
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'delete',
+                child: Text('Delete Chat', style: TextStyle(color: Colors.red)),
+              ),
+            ],
+            icon: const Icon(Icons.more_vert),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
