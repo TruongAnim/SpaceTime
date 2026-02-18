@@ -14,6 +14,8 @@ import '../modules/search/bindings/search_binding.dart';
 import '../modules/search/views/search_view.dart';
 import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
+import '../modules/chat_info/bindings/chat_info_binding.dart';
+import '../modules/chat_info/views/chat_info_view.dart';
 
 part 'app_routes.dart';
 
@@ -52,6 +54,11 @@ class AppPages {
       name: _Paths.PROFILE,
       page: () => const ProfileView(),
       binding: ProfileBinding(),
+    ),
+    GetPage(
+      name: _Paths.CHAT_INFO,
+      page: () => const ChatInfoView(),
+      binding: ChatInfoBinding(),
     ),
   ];
 }

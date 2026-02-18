@@ -8,6 +8,7 @@ abstract class ChatRepository {
   Stream<List<MessageModel>> getMessages(String chatRoomId);
   Future<void> sendMessage(String chatRoomId, MessageModel message);
   Future<void> createChatRoom(ChatRoomModel chatRoom);
+  Future<void> updateChatRoom(ChatRoomModel chatRoom);
   Future<ChatRoomModel?> getChatRoomById(String chatRoomId);
 }
 
@@ -68,6 +69,14 @@ class ChatRepositoryImpl implements ChatRepository {
         .collection('chat_rooms')
         .doc(chatRoom.id)
         .set(chatRoom.toJson());
+  }
+
+  @override
+  Future<void> updateChatRoom(ChatRoomModel chatRoom) async {
+    await _firestore
+        .collection('chat_rooms')
+        .doc(chatRoom.id)
+        .update(chatRoom.toJson());
   }
 
   @override

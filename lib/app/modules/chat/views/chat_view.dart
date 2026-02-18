@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/chat_controller.dart';
 import '../../../data/models/message_model.dart';
 import '../../../core/values/app_colors.dart';
+import '../../../routes/app_pages.dart';
 import '../../common/widgets/custom_network_image.dart';
 
 class ChatView extends GetView<ChatController> {
@@ -35,7 +36,17 @@ class ChatView extends GetView<ChatController> {
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.text,
         actions: [
-          IconButton(icon: const Icon(Icons.info_outline), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            onPressed: () {
+              if (controller.chatRoom.value != null) {
+                Get.toNamed(
+                  Routes.CHAT_INFO,
+                  arguments: controller.chatRoom.value!,
+                );
+              }
+            },
+          ),
         ],
       ),
       body: Column(
