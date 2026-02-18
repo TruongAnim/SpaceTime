@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -63,6 +54,40 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1096439758435',
     projectId: 'space-time-738a5',
     storageBucket: 'space-time-738a5.firebasestorage.app',
+    androidClientId: '1096439758435-58jbhosh6m932d0a037hinpnn4rceppk.apps.googleusercontent.com',
+    iosClientId: '1096439758435-3matvcojt0nmnsdtf6re2q884mpevita.apps.googleusercontent.com',
     iosBundleId: 'com.example.spacetime',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBjuCTCdYYWZMU3rd4ED93ye2Aag5xdhPo',
+    appId: '1:1096439758435:web:53bda0d287b9955506c256',
+    messagingSenderId: '1096439758435',
+    projectId: 'space-time-738a5',
+    authDomain: 'space-time-738a5.firebaseapp.com',
+    storageBucket: 'space-time-738a5.firebasestorage.app',
+    measurementId: 'G-ENPXG9ZNGC',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyDL2zdGHxHkPqWrb6dw1szhFlLTBM054Cg',
+    appId: '1:1096439758435:ios:7158a4bc9722e09e06c256',
+    messagingSenderId: '1096439758435',
+    projectId: 'space-time-738a5',
+    storageBucket: 'space-time-738a5.firebasestorage.app',
+    androidClientId: '1096439758435-58jbhosh6m932d0a037hinpnn4rceppk.apps.googleusercontent.com',
+    iosClientId: '1096439758435-3matvcojt0nmnsdtf6re2q884mpevita.apps.googleusercontent.com',
+    iosBundleId: 'com.example.spacetime',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBjuCTCdYYWZMU3rd4ED93ye2Aag5xdhPo',
+    appId: '1:1096439758435:web:6a88a6428b35eed906c256',
+    messagingSenderId: '1096439758435',
+    projectId: 'space-time-738a5',
+    authDomain: 'space-time-738a5.firebaseapp.com',
+    storageBucket: 'space-time-738a5.firebasestorage.app',
+    measurementId: 'G-XKD37HJ60M',
+  );
+
 }

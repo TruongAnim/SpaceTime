@@ -7,10 +7,11 @@ import 'app/bindings/initial_binding.dart';
 import 'app/core/values/app_colors.dart';
 import 'app/modules/common/widgets/file_upload_overlay.dart';
 import 'app/modules/common/widgets/file_download_overlay.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
     GetMaterialApp(
       title: "Spacetime",

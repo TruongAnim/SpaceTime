@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/values/app_const.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -21,11 +22,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   void _initGoogleSignIn() {
-    // Initialize GoogleSignIn with the serverClientId
-    // This is required for the new Google Sign-In v7+ flow if you need server-side verification
-    // or if using specific scopes that require a client ID.
+    // Initialize GoogleSignIn
+    // Passing clientId is crucial for web in v7+ if not in meta tag
     unawaited(
-      _googleSignIn.initialize(serverClientId: AppConst.serverClientId),
+      _googleSignIn.initialize(
+        serverClientId: kIsWeb ? null : AppConst.serverClientId,
+        clientId: kIsWeb ? AppConst.serverClientId : null,
+      ),
     );
   }
 
@@ -64,19 +67,30 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User?> signInWithGoogle() async {
     try {
-      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
+      if (kIsWeb) {
+        // Use popup for web
+        final GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        final UserCredential userCredential = await _auth.signInWithPopup(
+          googleProvider,
+        );
+        return userCredential.user;
+      } else {
+        // Mobile flow
+        final GoogleSignInAccount googleUser = await _googleSignIn
+            .authenticate();
+        // authenticate() returns non-nullable or throws? Previous code didn't check null.
 
-      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken:
-            null, // AccessToken is not needed for Firebase Auth and removed in v7
-        idToken: googleAuth.idToken,
-      );
+        final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+        final AuthCredential credential = GoogleAuthProvider.credential(
+          accessToken: null, // AccessToken not needed/available in v7 flow?
+          idToken: googleAuth.idToken,
+        );
 
-      final UserCredential userCredential = await _auth.signInWithCredential(
-        credential,
-      );
-      return userCredential.user;
+        final UserCredential userCredential = await _auth.signInWithCredential(
+          credential,
+        );
+        return userCredential.user;
+      }
     } catch (e) {
       if (e is FirebaseAuthException) {
         rethrow;
