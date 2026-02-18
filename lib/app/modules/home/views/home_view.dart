@@ -74,8 +74,18 @@ class ChatRoomItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const CircleAvatar(child: Icon(Icons.person)),
-      title: Text('Chat Room ${room.id!.substring(0, 4)}...'),
+      leading: CustomNetworkImage(
+        imageUrl: room.thumb,
+        width: 48,
+        height: 48,
+        shape: BoxShape.circle,
+        backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+        errorWidget: Icon(Icons.person, color: AppColors.primary),
+      ),
+      title: Text(
+        room.name ?? 'Chat Room ${room.id!.substring(0, 4)}...',
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       subtitle: Text(
         room.lastMessage ?? 'No messages yet',
         maxLines: 1,

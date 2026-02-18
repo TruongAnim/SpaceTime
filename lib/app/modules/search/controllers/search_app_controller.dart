@@ -83,6 +83,9 @@ class SearchAppController extends GetxController {
         lastMessage: '',
         lastMessageTime: DateTime.now(),
         unreadCount: {for (var uid in userIds) uid: 0},
+        targetUserId: otherUserId,
+        name: user.name ?? 'Chat',
+        thumb: user.photoUrl,
       );
       await _chatRepository.createChatRoom(newRoom);
     }

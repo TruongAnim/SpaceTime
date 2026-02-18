@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/models/message_model.dart';
+import '../../../data/models/chat_room_model.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
 
@@ -17,6 +18,7 @@ class ChatController extends GetxController {
   late String chatId;
   late String currentUserId;
   final messages = <MessageModel>[].obs;
+  final Rxn<ChatRoomModel> chatRoom = Rxn<ChatRoomModel>();
   final textController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
 
@@ -26,6 +28,14 @@ class ChatController extends GetxController {
     chatId = Get.arguments as String;
     currentUserId = _authRepository.currentUser!.uid;
     messages.bindStream(_chatRepository.getMessages(chatId));
+    _loadChatRoomDetails();
+  }
+
+  void _loadChatRoomDetails() async {
+    final room = await _chatRepository.getChatRoomById(chatId);
+    if (room != null) {
+      chatRoom.value = room;
+    }
   }
 
   void sendMessage({

@@ -4,6 +4,9 @@ class ChatRoomModel {
   String? lastMessage;
   DateTime? lastMessageTime;
   Map<String, int>? unreadCount;
+  String? targetUserId;
+  String? name;
+  String? thumb;
 
   ChatRoomModel({
     this.id,
@@ -11,6 +14,9 @@ class ChatRoomModel {
     this.lastMessage,
     this.lastMessageTime,
     this.unreadCount,
+    this.targetUserId,
+    this.name,
+    this.thumb,
   });
 
   ChatRoomModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +29,9 @@ class ChatRoomModel {
     unreadCount = json['unreadCount'] != null
         ? Map<String, int>.from(json['unreadCount'])
         : null;
+    targetUserId = json['targetUserId'];
+    name = json['name'];
+    thumb = json['thumb'];
   }
 
   Map<String, dynamic> toJson() {
@@ -34,6 +43,9 @@ class ChatRoomModel {
       data['lastMessageTime'] = lastMessageTime!.millisecondsSinceEpoch;
     }
     data['unreadCount'] = unreadCount;
+    data['targetUserId'] = targetUserId;
+    data['name'] = name;
+    data['thumb'] = thumb;
     return data;
   }
 }

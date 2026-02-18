@@ -11,7 +11,27 @@ class ChatView extends GetView<ChatController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chat'),
+        title: Obx(() {
+          final room = controller.chatRoom.value;
+          return Row(
+            children: [
+              if (room?.thumb != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: CustomNetworkImage(
+                    imageUrl: room!.thumb,
+                    width: 32,
+                    height: 32,
+                    shape: BoxShape.circle,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                    errorWidget:
+                        const SizedBox.shrink(), // Don't show error icon in title if fails
+                  ),
+                ),
+              Text(room?.name ?? 'Chat'),
+            ],
+          );
+        }),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.text,
         actions: [
