@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/models/message_model.dart';
 import '../../../data/models/chat_room_model.dart';
@@ -8,6 +9,7 @@ import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
 
 import '../../common/controllers/file_upload_controller.dart';
+import '../../../core/utils/app_utils.dart';
 
 class ChatController extends GetxController {
   final ChatRepository _chatRepository = Get.find<ChatRepository>();
@@ -42,6 +44,8 @@ class ChatController extends GetxController {
     String? content,
     MessageType type = MessageType.text,
     String? url,
+    String? fileName,
+    int? fileSize,
   }) async {
     if ((content == null || content.trim().isEmpty) && url == null) return;
 
@@ -51,6 +55,8 @@ class ChatController extends GetxController {
       type: type,
       createdAt: DateTime.now(),
       isRead: false,
+      fileName: fileName,
+      fileSize: fileSize,
     );
 
     // Clear input immediately if text
@@ -61,17 +67,49 @@ class ChatController extends GetxController {
     await _chatRepository.sendMessage(chatId, message);
   }
 
-  Future<void> pickImage() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      final File file = File(image.path);
+  Future<void> pickFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles();
+
+    if (result != null) {
+      final fileData = result.files.single;
+      File file = File(fileData.path!);
+      String safeName = AppUtil.sanitizeFileName(fileData.name);
       String path =
-          'chat_images/$chatId/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
+          'chat_files/$chatId/${DateTime.now().millisecondsSinceEpoch}_$safeName';
 
       String? downloadUrl = await _fileUploadController.uploadFile(file, path);
 
       if (downloadUrl != null) {
-        sendMessage(url: downloadUrl, type: MessageType.image);
+        final isImage = AppUtil.isImage(fileData.name);
+        sendMessage(
+          url: downloadUrl,
+          type: isImage ? MessageType.image : MessageType.file,
+          fileName: fileData.name,
+          fileSize: fileData.size,
+        );
+      }
+    }
+  }
+
+  Future<void> pickImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      final File file = File(image.path);
+      String safeName = AppUtil.sanitizeFileName(image.name);
+      int size = await image.length();
+
+      String path =
+          'chat_images/$chatId/${DateTime.now().millisecondsSinceEpoch}_$safeName';
+
+      String? downloadUrl = await _fileUploadController.uploadFile(file, path);
+
+      if (downloadUrl != null) {
+        sendMessage(
+          url: downloadUrl,
+          type: MessageType.image,
+          fileName: image.name,
+          fileSize: size,
+        );
       }
     }
   }

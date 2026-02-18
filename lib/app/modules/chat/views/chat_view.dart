@@ -4,6 +4,7 @@ import '../controllers/chat_controller.dart';
 import '../../../data/models/message_model.dart';
 import '../../../core/values/app_colors.dart';
 import 'package:intl/intl.dart';
+import '../../../core/utils/app_utils.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/widgets/custom_network_image.dart';
 
@@ -79,6 +80,10 @@ class ChatView extends GetView<ChatController> {
         child: Row(
           children: [
             IconButton(
+              icon: const Icon(Icons.attach_file, color: AppColors.primary),
+              onPressed: controller.pickFile,
+            ),
+            IconButton(
               icon: const Icon(Icons.image, color: AppColors.primary),
               onPressed: controller.pickImage,
             ),
@@ -127,6 +132,9 @@ class MessageBubble extends StatelessWidget {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
         decoration: BoxDecoration(
@@ -168,13 +176,75 @@ class MessageBubble extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     if (message.type == MessageType.image) {
-      return CustomNetworkImage(
-        imageUrl: message.content,
-        width: 200,
-        height: 200,
-        borderRadius: 8,
-        fit: BoxFit.cover,
-        errorIcon: Icons.broken_image,
+      return Stack(
+        children: [
+          CustomNetworkImage(
+            imageUrl: message.content,
+            width: 200,
+            height: 200,
+            borderRadius: 8,
+            fit: BoxFit.cover,
+            errorIcon: Icons.broken_image,
+          ),
+          if (message.fileSize != null)
+            Positioned(
+              bottom: 4,
+              right: 4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  AppUtil.formatSize(message.fileSize!),
+                  style: const TextStyle(color: Colors.white, fontSize: 10),
+                ),
+              ),
+            ),
+        ],
+      );
+    } else if (message.type == MessageType.file) {
+      return Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.background.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              AppUtil.getFileIcon(message.fileName ?? ''),
+              color: AppColors.text,
+              size: 32,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    message.fileName ?? 'Unknown file',
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    AppUtil.formatSize(message.fileSize ?? 0),
+                    style: TextStyle(
+                      color: AppColors.text.withValues(alpha: 0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     }
     return Text(

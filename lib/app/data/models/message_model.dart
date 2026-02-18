@@ -8,6 +8,9 @@ class MessageModel {
   DateTime? createdAt;
   bool? isRead;
 
+  String? fileName;
+  int? fileSize;
+
   MessageModel({
     this.id,
     this.senderId,
@@ -15,6 +18,8 @@ class MessageModel {
     this.type,
     this.createdAt,
     this.isRead,
+    this.fileName,
+    this.fileSize,
   });
 
   MessageModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +31,8 @@ class MessageModel {
         ? DateTime.fromMillisecondsSinceEpoch(json['createdAt'])
         : null;
     isRead = json['isRead'];
+    fileName = json['fileName'];
+    fileSize = json['fileSize'];
   }
 
   Map<String, dynamic> toJson() {
@@ -38,6 +45,8 @@ class MessageModel {
       data['createdAt'] = createdAt!.millisecondsSinceEpoch;
     }
     data['isRead'] = isRead;
+    data['fileName'] = fileName;
+    data['fileSize'] = fileSize;
     return data;
   }
 
