@@ -16,13 +16,18 @@ class ChatView extends GetView<ChatController> {
       appBar: AppBar(
         title: Obx(() {
           final room = controller.chatRoom.value;
+          final otherUser = controller.otherUser.value;
+
+          final thumb = room?.thumb ?? otherUser?.photoUrl;
+          final name = room?.name ?? otherUser?.name ?? 'Chat';
+
           return Row(
             children: [
-              if (room?.thumb != null)
+              if (thumb != null)
                 Padding(
                   padding: const EdgeInsets.only(right: 8.0),
                   child: CustomNetworkImage(
-                    imageUrl: room!.thumb,
+                    imageUrl: thumb,
                     width: 32,
                     height: 32,
                     shape: BoxShape.circle,
@@ -31,7 +36,7 @@ class ChatView extends GetView<ChatController> {
                         const SizedBox.shrink(), // Don't show error icon in title if fails
                   ),
                 ),
-              Text(room?.name ?? 'Chat'),
+              Text(name),
             ],
           );
         }),
@@ -61,7 +66,15 @@ class ChatView extends GetView<ChatController> {
                 itemBuilder: (context, index) {
                   final message = controller.messages[index];
                   final isMe = message.senderId == controller.currentUserId;
-                  return MessageBubble(message: message, isMe: isMe);
+                  final room = controller.chatRoom.value;
+                  final otherUser = controller.otherUser.value;
+                  final avatarUrl = room?.thumb ?? otherUser?.photoUrl;
+
+                  return MessageBubble(
+                    message: message,
+                    isMe: isMe,
+                    avatarUrl: avatarUrl,
+                  );
                 },
               );
             }),
@@ -124,8 +137,14 @@ class ChatView extends GetView<ChatController> {
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
   final bool isMe;
+  final String? avatarUrl;
 
-  const MessageBubble({super.key, required this.message, required this.isMe});
+  const MessageBubble({
+    super.key,
+    required this.message,
+    required this.isMe,
+    this.avatarUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -133,31 +152,64 @@ class MessageBubble extends StatelessWidget {
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxWidth: MediaQuery.of(context).size.width * 0.8,
         ),
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        decoration: BoxDecoration(
-          color: isMe ? AppColors.chatBubbleMe : AppColors.chatBubbleOther,
-          borderRadius: BorderRadius.circular(16).copyWith(
-            bottomRight: isMe ? Radius.zero : const Radius.circular(16),
-            bottomLeft: !isMe ? Radius.zero : const Radius.circular(16),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: isMe
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
           children: [
-            _buildContent(context),
-            const SizedBox(height: 4),
-            if (message.createdAt != null)
-              Text(
-                _formatTime(message.createdAt!),
-                style: TextStyle(
-                  color: AppColors.text.withValues(alpha: 0.6),
-                  fontSize: 10,
+            if (!isMe) ...[
+              CustomNetworkImage(
+                imageUrl: avatarUrl,
+                width: 32,
+                height: 32,
+                shape: BoxShape.circle,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                errorWidget: const Icon(
+                  Icons.person,
+                  size: 20,
+                  color: AppColors.primary,
                 ),
               ),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: isMe
+                      ? AppColors.chatBubbleMe
+                      : AppColors.chatBubbleOther,
+                  borderRadius: BorderRadius.circular(16).copyWith(
+                    bottomRight: isMe ? Radius.zero : const Radius.circular(16),
+                    bottomLeft: !isMe ? Radius.zero : const Radius.circular(16),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildContent(context),
+                    const SizedBox(height: 4),
+                    if (message.createdAt != null)
+                      Text(
+                        _formatTime(message.createdAt!),
+                        style: TextStyle(
+                          color: AppColors.text.withValues(alpha: 0.6),
+                          fontSize: 10,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

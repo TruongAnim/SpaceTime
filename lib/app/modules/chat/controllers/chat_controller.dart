@@ -5,8 +5,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/models/message_model.dart';
 import '../../../data/models/chat_room_model.dart';
+import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/chat_repository.dart';
+import '../../../data/repositories/user_repository.dart';
 
 import '../../common/controllers/file_upload_controller.dart';
 import '../../../core/utils/app_utils.dart';
@@ -16,11 +18,14 @@ class ChatController extends GetxController {
   final AuthRepository _authRepository = Get.find<AuthRepository>();
   final FileUploadController _fileUploadController =
       Get.find<FileUploadController>();
+  final UserRepository _userRepository = Get.find<UserRepository>();
 
   late String chatId;
   late String currentUserId;
   final messages = <MessageModel>[].obs;
   final Rxn<ChatRoomModel> chatRoom = Rxn<ChatRoomModel>();
+  final Rxn<UserModel> otherUser = Rxn<UserModel>();
+
   final textController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
 
@@ -33,11 +38,18 @@ class ChatController extends GetxController {
     _loadChatRoomDetails();
   }
 
-  void _loadChatRoomDetails() async {
-    final room = await _chatRepository.getChatRoomById(chatId);
-    if (room != null) {
-      chatRoom.value = room;
-    }
+  void _loadChatRoomDetails() {
+    _chatRepository.getChatRoomById(chatId).then((room) {
+      if (room != null) {
+        chatRoom.value = room;
+        final users = room.users ?? [];
+        final otherUid = users.firstWhere(
+          (id) => id != currentUserId,
+          orElse: () => currentUserId,
+        );
+        otherUser.bindStream(_userRepository.getUserStream(otherUid));
+      }
+    });
   }
 
   void sendMessage({

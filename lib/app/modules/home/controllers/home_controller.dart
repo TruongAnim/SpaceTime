@@ -162,7 +162,6 @@ class HomeController extends GetxController {
             unreadCount: {currentUid: 0},
             name: name,
             thumb: thumb,
-            targetUserId: currentUid, // It's a self chat
           );
 
           await _chatRepository.createChatRoom(newRoom);
