@@ -74,12 +74,22 @@ class ProfileView extends GetView<ProfileController> {
               ),
               const SizedBox(height: 16),
               // Name
-              Text(
-                user?.name ?? 'No Name',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    user?.name ?? 'No Name',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit, size: 20),
+                    color: AppColors.primary,
+                    onPressed: controller.editName,
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               // Email

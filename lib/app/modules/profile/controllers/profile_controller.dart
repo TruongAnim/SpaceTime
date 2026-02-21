@@ -7,6 +7,8 @@ import '../../../data/repositories/user_repository.dart';
 import '../../../data/models/user_model.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/controllers/file_upload_controller.dart';
+import '../../../core/values/app_colors.dart';
+import 'package:flutter/material.dart';
 
 class ProfileController extends GetxController {
   final AuthRepository _authRepository = Get.find<AuthRepository>();
@@ -44,6 +46,51 @@ class ProfileController extends GetxController {
     // Navigate to settings or show settings dialog
     // For now, just a placeholder
     Get.snackbar('Settings', 'Settings feature coming soon');
+  }
+
+  void editName() {
+    final TextEditingController nameController = TextEditingController(
+      text: user.value?.name ?? '',
+    );
+
+    Get.defaultDialog(
+      title: 'Edit Name',
+      backgroundColor: AppColors.surface,
+      titleStyle: const TextStyle(color: AppColors.text),
+      content: TextField(
+        controller: nameController,
+        style: const TextStyle(color: AppColors.text),
+        decoration: InputDecoration(
+          hintText: 'Enter new name',
+          hintStyle: const TextStyle(color: AppColors.textSecondary),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          filled: true,
+          fillColor: AppColors.inputBackground,
+        ),
+      ),
+      textConfirm: 'Save',
+      confirmTextColor: Colors.white,
+      buttonColor: AppColors.primary,
+      textCancel: 'Cancel',
+      cancelTextColor: AppColors.textSecondary,
+      onConfirm: () async {
+        final newName = nameController.text.trim();
+        if (newName.isNotEmpty) {
+          Get.back(); // close dialog
+
+          final currentUserModel = user.value;
+          if (currentUserModel != null) {
+            currentUserModel.name = newName;
+            await _userRepository.saveUser(currentUserModel);
+          }
+
+          if (firebaseUser.value != null) {
+            await firebaseUser.value!.updateDisplayName(newName);
+            await firebaseUser.value!.reload();
+          }
+        }
+      },
+    );
   }
 
   void pickAndUploadAvatar() async {
