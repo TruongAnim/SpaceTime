@@ -3,21 +3,35 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/user_repository.dart';
+import '../../../data/models/user_model.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/controllers/file_upload_controller.dart';
 
 class ProfileController extends GetxController {
   final AuthRepository _authRepository = Get.find<AuthRepository>();
+  final UserRepository _userRepository = Get.find<UserRepository>();
 
-  final user = Rxn<User>();
+  final user = Rxn<UserModel>();
+  final firebaseUser = Rxn<User>();
 
   @override
   void onInit() {
     super.onInit();
-    user.value = _authRepository.currentUser;
-    // Listen to auth changes in case user updates profile elsewhere or re-authenticates
+    final cUser = _authRepository.currentUser;
+    firebaseUser.value = cUser;
+
+    if (cUser != null) {
+      user.bindStream(_userRepository.getUserStream(cUser.uid));
+    }
+
     _authRepository.authStateChanges.listen((u) {
-      user.value = u;
+      firebaseUser.value = u;
+      if (u != null) {
+        user.bindStream(_userRepository.getUserStream(u.uid));
+      } else {
+        user.value = null;
+      }
     });
   }
 
@@ -36,20 +50,27 @@ class ProfileController extends GetxController {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
-    if (image != null) {
+    if (image != null && firebaseUser.value != null) {
       final File file = File(image.path);
       String path =
-          'user_avatars/${user.value!.uid}/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
+          'user_avatars/${firebaseUser.value!.uid}/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
 
       final FileUploadController fileUploadController =
           Get.find<FileUploadController>();
 
       String? downloadUrl = await fileUploadController.uploadFile(file, path);
 
-      if (downloadUrl != null) {
-        await user.value!.updatePhotoURL(downloadUrl);
-        await user.value!.reload();
-        user.value = _authRepository.currentUser;
+      if (downloadUrl != null && firebaseUser.value != null) {
+        // Update Firebase Auth (optional, keep it in sync if needed elsewhere, but we only use UserModel)
+        await firebaseUser.value!.updatePhotoURL(downloadUrl);
+        await firebaseUser.value!.reload();
+
+        // Update UserModel
+        final currentUserModel = user.value;
+        if (currentUserModel != null) {
+          currentUserModel.photoUrl = downloadUrl;
+          await _userRepository.saveUser(currentUserModel);
+        }
       }
     }
   }

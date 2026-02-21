@@ -5,6 +5,7 @@ import '../models/user_model.dart'; // Adjust path if needed
 abstract class UserRepository {
   Future<void> saveUser(UserModel user);
   Future<UserModel?> getUser(String uid);
+  Stream<UserModel?> getUserStream(String uid);
   Future<void> updateUserStatus(String uid, bool isOnline);
   Future<List<UserModel>> searchUsers(String query);
   Stream<List<UserModel>> getAllUsers();
@@ -28,6 +29,16 @@ class UserRepositoryImpl implements UserRepository {
       return UserModel.fromJson(doc.data()!);
     }
     return null;
+  }
+
+  @override
+  Stream<UserModel?> getUserStream(String uid) {
+    return _firestore.collection('users').doc(uid).snapshots().map((doc) {
+      if (doc.exists && doc.data() != null) {
+        return UserModel.fromJson(doc.data()!);
+      }
+      return null;
+    });
   }
 
   @override

@@ -6,7 +6,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../../data/models/world_chat_message_model.dart';
 import '../../../data/models/message_model.dart';
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/user_repository.dart';
 import '../../../data/repositories/world_chat_repository.dart';
+import '../../../data/models/user_model.dart';
 
 import '../../common/controllers/file_upload_controller.dart';
 import '../../../core/utils/app_utils.dart';
@@ -17,10 +19,10 @@ class WorldChatController extends GetxController {
   final AuthRepository _authRepository = Get.find<AuthRepository>();
   final FileUploadController _fileUploadController =
       Get.find<FileUploadController>();
+  final UserRepository _userRepository = Get.find<UserRepository>();
 
   late String currentUserId;
-  late String currentUserName;
-  String? currentUserAvatar;
+  final Rxn<UserModel> userModel = Rxn<UserModel>();
 
   final messages = <WorldChatMessageModel>[].obs;
   final textController = TextEditingController();
@@ -31,8 +33,7 @@ class WorldChatController extends GetxController {
     super.onInit();
     final user = _authRepository.currentUser;
     currentUserId = user!.uid;
-    currentUserName = user.displayName ?? 'Unknown';
-    currentUserAvatar = user.photoURL;
+    userModel.bindStream(_userRepository.getUserStream(user.uid));
 
     messages.bindStream(_worldChatRepository.getMessages());
   }
@@ -48,8 +49,8 @@ class WorldChatController extends GetxController {
 
     final message = WorldChatMessageModel(
       senderId: currentUserId,
-      senderName: currentUserName,
-      senderAvatar: currentUserAvatar,
+      senderName: userModel.value?.name ?? 'Unknown',
+      senderAvatar: userModel.value?.photoUrl,
       content: url ?? content,
       type: type,
       createdAt: DateTime.now(),

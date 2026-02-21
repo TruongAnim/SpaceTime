@@ -32,9 +32,9 @@ class HomeView extends GetView<HomeController> {
             child: GestureDetector(
               onTap: () => Get.toNamed(Routes.PROFILE),
               child: Obx(() {
-                final user = controller.user.value;
+                final user = controller.userModel.value;
                 return CustomNetworkImage(
-                  imageUrl: user?.photoURL,
+                  imageUrl: user?.photoUrl,
                   width: 36,
                   height: 36,
                   shape: BoxShape.circle,

@@ -35,7 +35,7 @@ class ProfileView extends GetView<ProfileController> {
                 child: Stack(
                   children: [
                     CustomNetworkImage(
-                      imageUrl: user?.photoURL,
+                      imageUrl: user?.photoUrl,
                       width: 120,
                       height: 120,
                       backgroundColor: AppColors.primary.withValues(alpha: 0.2),
@@ -75,7 +75,7 @@ class ProfileView extends GetView<ProfileController> {
               const SizedBox(height: 16),
               // Name
               Text(
-                user?.displayName ?? 'No Name',
+                user?.name ?? 'No Name',
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
