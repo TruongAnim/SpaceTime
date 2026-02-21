@@ -18,6 +18,8 @@ import '../modules/chat_info/bindings/chat_info_binding.dart';
 import '../modules/chat_info/views/chat_info_view.dart';
 import '../modules/preview/bindings/preview_binding.dart';
 import '../modules/preview/views/preview_view.dart';
+import '../modules/world_chat/bindings/world_chat_binding.dart';
+import '../modules/world_chat/views/world_chat_view.dart';
 
 part 'app_routes.dart';
 
@@ -66,6 +68,11 @@ class AppPages {
       name: _Paths.PREVIEW,
       page: () => const PreviewView(),
       binding: PreviewBinding(),
+    ),
+    GetPage(
+      name: _Paths.WORLD_CHAT,
+      page: () => const WorldChatView(),
+      binding: WorldChatBinding(),
     ),
   ];
 }

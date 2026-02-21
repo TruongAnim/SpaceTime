@@ -1,0 +1,120 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../data/models/world_chat_message_model.dart';
+import '../../../data/models/message_model.dart';
+import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/world_chat_repository.dart';
+
+import '../../common/controllers/file_upload_controller.dart';
+import '../../../core/utils/app_utils.dart';
+
+class WorldChatController extends GetxController {
+  final WorldChatRepository _worldChatRepository =
+      Get.find<WorldChatRepository>();
+  final AuthRepository _authRepository = Get.find<AuthRepository>();
+  final FileUploadController _fileUploadController =
+      Get.find<FileUploadController>();
+
+  late String currentUserId;
+  late String currentUserName;
+  String? currentUserAvatar;
+
+  final messages = <WorldChatMessageModel>[].obs;
+  final textController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void onInit() {
+    super.onInit();
+    final user = _authRepository.currentUser;
+    currentUserId = user!.uid;
+    currentUserName = user.displayName ?? 'Unknown';
+    currentUserAvatar = user.photoURL;
+
+    messages.bindStream(_worldChatRepository.getMessages());
+  }
+
+  void sendMessage({
+    String? content,
+    MessageType type = MessageType.text,
+    String? url,
+    String? fileName,
+    int? fileSize,
+  }) async {
+    if ((content == null || content.trim().isEmpty) && url == null) return;
+
+    final message = WorldChatMessageModel(
+      senderId: currentUserId,
+      senderName: currentUserName,
+      senderAvatar: currentUserAvatar,
+      content: url ?? content,
+      type: type,
+      createdAt: DateTime.now(),
+      fileName: fileName,
+      fileSize: fileSize,
+    );
+
+    // Clear input immediately if text
+    if (type == MessageType.text) {
+      textController.clear();
+    }
+
+    await _worldChatRepository.sendMessage(message);
+  }
+
+  Future<void> pickFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles();
+
+    if (result != null) {
+      final fileData = result.files.single;
+      File file = File(fileData.path!);
+      String safeName = AppUtil.sanitizeFileName(fileData.name);
+      String path =
+          'world_chat_files/${DateTime.now().millisecondsSinceEpoch}_$safeName';
+
+      String? downloadUrl = await _fileUploadController.uploadFile(file, path);
+
+      if (downloadUrl != null) {
+        final isImage = AppUtil.isImage(fileData.name);
+        final isVideo = AppUtil.isVideo(fileData.name);
+
+        MessageType type = MessageType.file;
+        if (isImage) type = MessageType.image;
+        if (isVideo) type = MessageType.video;
+
+        sendMessage(
+          url: downloadUrl,
+          type: type,
+          fileName: fileData.name,
+          fileSize: fileData.size,
+        );
+      }
+    }
+  }
+
+  Future<void> pickImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      final File file = File(image.path);
+      String safeName = AppUtil.sanitizeFileName(image.name);
+      int size = await image.length();
+
+      String path =
+          'world_chat_images/${DateTime.now().millisecondsSinceEpoch}_$safeName';
+
+      String? downloadUrl = await _fileUploadController.uploadFile(file, path);
+
+      if (downloadUrl != null) {
+        sendMessage(
+          url: downloadUrl,
+          type: MessageType.image,
+          fileName: image.name,
+          fileSize: size,
+        );
+      }
+    }
+  }
+}

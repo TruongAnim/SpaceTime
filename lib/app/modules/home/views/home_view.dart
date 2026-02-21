@@ -23,6 +23,10 @@ class HomeView extends GetView<HomeController> {
         foregroundColor: AppColors.text,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.public, color: AppColors.primary, size: 36),
+            onPressed: () => Get.toNamed(Routes.WORLD_CHAT),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
             child: GestureDetector(
