@@ -27,9 +27,34 @@ class HomeView extends GetView<HomeController> {
         foregroundColor: AppColors.text,
         elevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.public, color: AppColors.primary, size: 36),
-            onPressed: () => Get.toNamed(Routes.WORLD_CHAT),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 10.0,
+              horizontal: 8.0,
+            ),
+            child: OutlinedButton.icon(
+              onPressed: () => Get.toNamed(Routes.WORLD_CHAT),
+              icon: const Icon(
+                Icons.public,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              label: const Text(
+                'World Chat',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
@@ -119,7 +144,7 @@ class HomeView extends GetView<HomeController> {
         () => controller.selectedIndex.value != 2
             ? FloatingActionButton(
                 onPressed: controller.startNewChat,
-                child: const Icon(Icons.edit),
+                child: const Icon(Icons.edit, color: AppColors.text),
               )
             : const SizedBox.shrink(),
       ),

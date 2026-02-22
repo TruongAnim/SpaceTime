@@ -86,7 +86,7 @@ class ProfileView extends GetView<ProfileController> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.edit, size: 20),
-                    color: AppColors.primary,
+                    color: AppColors.textSecondary,
                     onPressed: controller.editName,
                   ),
                 ],
