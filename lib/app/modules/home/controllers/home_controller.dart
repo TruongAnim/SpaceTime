@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/values/app_colors.dart';
+import '../../../core/utils/app_dialog.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
@@ -78,12 +79,9 @@ class HomeController extends GetxController {
   }
 
   void _showSetPinDialog() {
-    Get.defaultDialog(
+    AppDialog.show(
       title: "Set PIN",
       middleText: "You need to set a PIN to access locked chats.",
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(color: AppColors.text),
-      middleTextStyle: const TextStyle(color: AppColors.textSecondary),
       textConfirm: "Set PIN",
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primary,
@@ -103,12 +101,9 @@ class HomeController extends GetxController {
   }
 
   void _showLockDialog() {
-    Get.defaultDialog(
+    AppDialog.show(
       title: "Locked Chats",
       middleText: "Enter PIN to access locked chats.",
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(color: AppColors.text),
-      middleTextStyle: const TextStyle(color: AppColors.textSecondary),
       textConfirm: "Unlock",
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primary,

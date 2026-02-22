@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/values/app_colors.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/user_repository.dart';
+import '../../../core/utils/app_dialog.dart';
 
 class SetPinView extends StatefulWidget {
   final VoidCallback onSuccess;
@@ -48,12 +49,9 @@ class _SetPinViewState extends State<SetPinView> {
       if (currentPin == firstPin) {
         // PINs match, save it
         await _savePin(currentPin);
-        Get.defaultDialog(
+        AppDialog.show(
           title: 'Success',
           middleText: 'PIN set successfully',
-          backgroundColor: AppColors.surface,
-          titleStyle: const TextStyle(color: AppColors.text),
-          middleTextStyle: const TextStyle(color: AppColors.textSecondary),
           confirmTextColor: Colors.white,
           buttonColor: AppColors.primary,
           onConfirm: () {
@@ -62,12 +60,9 @@ class _SetPinViewState extends State<SetPinView> {
           },
         );
       } else {
-        Get.defaultDialog(
+        AppDialog.show(
           title: 'Error',
           middleText: 'PINs do not match. Please try again.',
-          backgroundColor: AppColors.surface,
-          titleStyle: const TextStyle(color: AppColors.text),
-          middleTextStyle: const TextStyle(color: AppColors.textSecondary),
           confirmTextColor: Colors.white,
           buttonColor: AppColors.primary,
           onConfirm: () {

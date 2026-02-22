@@ -60,14 +60,16 @@ class ChatView extends GetView<ChatController> {
         children: [
           Expanded(
             child: Obx(() {
+              // Read these outside itemBuilder so Obx tracks their changes!
+              final room = controller.chatRoom.value;
+              final otherUser = controller.otherUser.value;
+
               return ListView.builder(
                 reverse: true,
                 itemCount: controller.messages.length,
                 itemBuilder: (context, index) {
                   final message = controller.messages[index];
                   final isMe = message.senderId == controller.currentUserId;
-                  final room = controller.chatRoom.value;
-                  final otherUser = controller.otherUser.value;
                   final avatarUrl = room?.thumb ?? otherUser?.photoUrl;
 
                   return MessageBubble(

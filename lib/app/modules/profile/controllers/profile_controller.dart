@@ -8,6 +8,7 @@ import '../../../data/models/user_model.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/controllers/file_upload_controller.dart';
 import '../../../core/values/app_colors.dart';
+import '../../../core/utils/app_dialog.dart';
 import 'package:flutter/material.dart';
 
 class ProfileController extends GetxController {
@@ -53,10 +54,8 @@ class ProfileController extends GetxController {
       text: user.value?.name ?? '',
     );
 
-    Get.defaultDialog(
+    AppDialog.show(
       title: 'Edit Name',
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(color: AppColors.text),
       content: TextField(
         controller: nameController,
         style: const TextStyle(color: AppColors.text),

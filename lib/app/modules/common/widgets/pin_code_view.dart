@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/values/app_colors.dart';
+import '../../../core/utils/app_dialog.dart';
 
 class PinCodeView extends StatefulWidget {
   final VoidCallback onSuccess;
@@ -42,12 +43,9 @@ class _PinCodeViewState extends State<PinCodeView> {
     if (currentPin == widget.correctPin) {
       widget.onSuccess();
     } else {
-      Get.defaultDialog(
+      AppDialog.show(
         title: 'Error',
         middleText: 'Incorrect PIN',
-        backgroundColor: AppColors.surface,
-        titleStyle: const TextStyle(color: AppColors.text),
-        middleTextStyle: const TextStyle(color: AppColors.textSecondary),
         confirmTextColor: Colors.white,
         buttonColor: AppColors.primary,
         onConfirm: () {
