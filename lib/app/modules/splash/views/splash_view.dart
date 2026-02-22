@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/splash_controller.dart';
-import '../../../core/values/app_colors.dart';
 
 class SplashView extends GetView<SplashController> {
   const SplashView({super.key});
@@ -17,14 +16,17 @@ class SplashView extends GetView<SplashController> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.rocket_launch,
-                    size: 100,
-                    color: AppColors.primary,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/logo/logo.png',
+                      width: 100,
+                      height: 100,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Spacetime',
+                    'SpaceTime',
                     style: Theme.of(context).textTheme.headlineLarge,
                   ),
                 ],
