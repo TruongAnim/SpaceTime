@@ -198,7 +198,12 @@ class ChatRoomItem extends StatelessWidget {
         backgroundColor: AppColors.primary.withValues(alpha: 0.2),
         errorWidget: const Icon(Icons.person, color: AppColors.primary),
       ),
-      title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+      title: Text(
+        name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       subtitle: Text(
         room.lastMessage ?? 'No messages yet',
         maxLines: 1,

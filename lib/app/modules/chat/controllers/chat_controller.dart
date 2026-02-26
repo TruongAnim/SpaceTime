@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -28,6 +29,52 @@ class ChatController extends GetxController {
 
   final textController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
+
+  final Rxn<MessageModel> selectedMessage = Rxn<MessageModel>();
+
+  void toggleMessageSelection(MessageModel message) {
+    if (selectedMessage.value?.id == message.id) {
+      selectedMessage.value = null; // Unselect if already selected
+    } else {
+      selectedMessage.value = message;
+    }
+  }
+
+  void unselectMessage() {
+    selectedMessage.value = null;
+  }
+
+  Future<void> copySelectedMessage() async {
+    final msg = selectedMessage.value;
+    if (msg != null && msg.content != null) {
+      if (msg.type == null || msg.type == MessageType.text) {
+        await Clipboard.setData(ClipboardData(text: msg.content!));
+        Get.snackbar(
+          'Copied',
+          'Message copied to clipboard',
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 2),
+        );
+      }
+    }
+    unselectMessage();
+  }
+
+  Future<void> deleteSelectedMessage() async {
+    final msg = selectedMessage.value;
+    if (msg != null && msg.id != null) {
+      await _chatRepository.deleteMessage(chatId, msg.id!);
+    }
+    unselectMessage();
+  }
+
+  Future<void> updateSelectedMessage(String newContent) async {
+    final msg = selectedMessage.value;
+    if (msg != null && msg.id != null) {
+      await _chatRepository.updateMessage(chatId, msg.id!, newContent);
+    }
+    unselectMessage();
+  }
 
   @override
   void onInit() {

@@ -34,7 +34,7 @@ class SplashView extends GetView<SplashController> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(40.0),
+            padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 72),
             child: Obx(
               () => controller.isLoading.value
                   ? const LinearProgressIndicator()

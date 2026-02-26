@@ -36,7 +36,15 @@ class ChatView extends GetView<ChatController> {
                         const SizedBox.shrink(), // Don't show error icon in title if fails
                   ),
                 ),
-              Text(name),
+              SizedBox(
+                width: Get.width * 0.5,
+                child: Text(
+                  name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           );
         }),
@@ -63,6 +71,7 @@ class ChatView extends GetView<ChatController> {
               // Read these outside itemBuilder so Obx tracks their changes!
               final room = controller.chatRoom.value;
               final otherUser = controller.otherUser.value;
+              final selectedMsgId = controller.selectedMessage.value?.id;
 
               return ListView.builder(
                 reverse: true,
@@ -71,17 +80,31 @@ class ChatView extends GetView<ChatController> {
                   final message = controller.messages[index];
                   final isMe = message.senderId == controller.currentUserId;
                   final avatarUrl = room?.thumb ?? otherUser?.photoUrl;
+                  final isSelected = selectedMsgId == message.id;
 
-                  return MessageBubble(
-                    message: message,
-                    isMe: isMe,
-                    avatarUrl: avatarUrl,
+                  return GestureDetector(
+                    onLongPress: () =>
+                        controller.toggleMessageSelection(message),
+                    child: Container(
+                      color: isSelected
+                          ? AppColors.primary.withValues(alpha: 0.2)
+                          : Colors.transparent,
+                      child: MessageBubble(
+                        message: message,
+                        isMe: isMe,
+                        avatarUrl: avatarUrl,
+                      ),
+                    ),
                   );
                 },
               );
             }),
           ),
-          _buildInputArea(context),
+          Obx(
+            () => controller.selectedMessage.value != null
+                ? _buildActionMenu(context)
+                : _buildInputArea(context),
+          ),
         ],
       ),
     );
@@ -106,6 +129,10 @@ class ChatView extends GetView<ChatController> {
               child: TextField(
                 controller: controller.textController,
                 style: const TextStyle(color: AppColors.text),
+                keyboardType: TextInputType.multiline,
+                minLines: 1,
+                maxLines: 5,
+                textInputAction: TextInputAction.newline,
                 decoration: InputDecoration(
                   hintText: 'Type a message...',
                   hintStyle: const TextStyle(color: AppColors.textSecondary),
@@ -120,7 +147,6 @@ class ChatView extends GetView<ChatController> {
                     vertical: 10,
                   ),
                 ),
-                onSubmitted: (val) => controller.sendMessage(content: val),
               ),
             ),
             IconButton(
@@ -131,6 +157,130 @@ class ChatView extends GetView<ChatController> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildActionMenu(BuildContext context) {
+    final msg = controller.selectedMessage.value;
+    if (msg == null) return const SizedBox.shrink();
+
+    final isMe = msg.senderId == controller.currentUserId;
+    final isText = msg.type == null || msg.type == MessageType.text;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+      color: AppColors.surface,
+      child: SafeArea(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            if (isText)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.copy, color: AppColors.primary),
+                    onPressed: () => controller.copySelectedMessage(),
+                    tooltip: 'Copy',
+                  ),
+                  const Text(
+                    'Copy',
+                    style: TextStyle(fontSize: 10, color: AppColors.primary),
+                  ),
+                ],
+              ),
+            if (isMe) ...[
+              if (isText)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit, color: AppColors.primary),
+                      onPressed: () {
+                        _showEditDialog(context, msg.content ?? '');
+                      },
+                      tooltip: 'Edit',
+                    ),
+                    const Text(
+                      'Edit',
+                      style: TextStyle(fontSize: 10, color: AppColors.primary),
+                    ),
+                  ],
+                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => controller.deleteSelectedMessage(),
+                    tooltip: 'Delete',
+                  ),
+                  const Text(
+                    'Delete',
+                    style: TextStyle(fontSize: 10, color: Colors.red),
+                  ),
+                ],
+              ),
+            ],
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                  onPressed: () => controller.unselectMessage(),
+                  tooltip: 'Close',
+                ),
+                const Text(
+                  'Close',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEditDialog(BuildContext context, String initialText) {
+    final TextEditingController editController = TextEditingController(
+      text: initialText,
+    );
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Edit Message'),
+        content: TextField(
+          controller: editController,
+          decoration: const InputDecoration(hintText: 'Enter new message'),
+          autofocus: true,
+          maxLines: null,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back();
+              controller.unselectMessage();
+            },
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final newContent = editController.text.trim();
+              if (newContent.isNotEmpty) {
+                await controller.updateSelectedMessage(newContent);
+              } else {
+                controller.unselectMessage();
+              }
+              Get.back();
+            },
+            child: const Text('Update'),
+          ),
+        ],
       ),
     );
   }
