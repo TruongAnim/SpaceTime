@@ -8,6 +8,9 @@ import 'package:intl/intl.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/widgets/custom_network_image.dart';
+import '../../common/widgets/chat_input_area.dart';
+import '../../common/widgets/chat_action_menu.dart';
+import '../../common/widgets/chat_edit_dialog.dart';
 
 class WorldChatView extends GetView<WorldChatController> {
   const WorldChatView({super.key});
@@ -68,54 +71,12 @@ class WorldChatView extends GetView<WorldChatController> {
   }
 
   Widget _buildInputArea(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-      color: AppColors.surface,
-      child: SafeArea(
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.attach_file, color: AppColors.primary),
-              onPressed: controller.pickFile,
-            ),
-            IconButton(
-              icon: const Icon(Icons.image, color: AppColors.primary),
-              onPressed: controller.pickImage,
-            ),
-            Expanded(
-              child: TextField(
-                controller: controller.textController,
-                style: const TextStyle(color: AppColors.text),
-                keyboardType: TextInputType.multiline,
-                maxLines: 5,
-                minLines: 1,
-                textInputAction: TextInputAction.newline,
-                decoration: InputDecoration(
-                  hintText: 'Type a message...',
-                  hintStyle: const TextStyle(color: AppColors.textSecondary),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.inputBackground,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                ),
-                onSubmitted: (val) => controller.sendMessage(content: val),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.send, color: AppColors.primary),
-              onPressed: () => controller.sendMessage(
-                content: controller.textController.text,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return ChatInputArea(
+      textController: controller.textController,
+      onPickFile: controller.pickFile,
+      onPickImage: controller.pickImage,
+      onSendMessage: () =>
+          controller.sendMessage(content: controller.textController.text),
     );
   }
 
@@ -126,120 +87,25 @@ class WorldChatView extends GetView<WorldChatController> {
     final isMe = msg.senderId == controller.currentUserId;
     final isText = msg.type == null || msg.type == MessageType.text;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      color: AppColors.surface,
-      child: SafeArea(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            if (isText)
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.copy, color: AppColors.primary),
-                    onPressed: () => controller.copySelectedMessage(),
-                    tooltip: 'Copy',
-                  ),
-                  const Text(
-                    'Copy',
-                    style: TextStyle(fontSize: 10, color: AppColors.primary),
-                  ),
-                ],
-              ),
-            if (isMe) ...[
-              if (isText)
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: AppColors.primary),
-                      onPressed: () {
-                        _showEditDialog(context, msg.content ?? '');
-                      },
-                      tooltip: 'Edit',
-                    ),
-                    const Text(
-                      'Edit',
-                      style: TextStyle(fontSize: 10, color: AppColors.primary),
-                    ),
-                  ],
-                ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () => controller.deleteSelectedMessage(),
-                    tooltip: 'Delete',
-                  ),
-                  const Text(
-                    'Delete',
-                    style: TextStyle(fontSize: 10, color: Colors.red),
-                  ),
-                ],
-              ),
-            ],
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.textSecondary),
-                  onPressed: () => controller.unselectMessage(),
-                  tooltip: 'Close',
-                ),
-                const Text(
-                  'Close',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showEditDialog(BuildContext context, String initialText) {
-    final TextEditingController editController = TextEditingController(
-      text: initialText,
-    );
-
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Edit Message'),
-        content: TextField(
-          controller: editController,
-          decoration: const InputDecoration(hintText: 'Enter new message'),
-          autofocus: true,
-          maxLines: null,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Get.back();
+    return ChatActionMenu(
+      isMe: isMe,
+      isText: isText,
+      onCopy: controller.copySelectedMessage,
+      onEdit: () {
+        showChatEditDialog(
+          initialText: msg.content ?? '',
+          onCancel: controller.unselectMessage,
+          onUpdate: (newContent) async {
+            if (newContent.isNotEmpty) {
+              await controller.updateSelectedMessage(newContent);
+            } else {
               controller.unselectMessage();
-            },
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              final newContent = editController.text.trim();
-              if (newContent.isNotEmpty) {
-                await controller.updateSelectedMessage(newContent);
-              } else {
-                controller.unselectMessage();
-              }
-              Get.back();
-            },
-            child: const Text('Update'),
-          ),
-        ],
-      ),
+            }
+          },
+        );
+      },
+      onDelete: controller.deleteSelectedMessage,
+      onClose: controller.unselectMessage,
     );
   }
 }
