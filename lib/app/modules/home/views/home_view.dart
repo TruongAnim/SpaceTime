@@ -7,6 +7,10 @@ import '../../../core/values/app_colors.dart';
 import '../../common/widgets/custom_network_image.dart';
 import '../../common/widgets/file_upload_overlay.dart';
 
+import '../../../data/models/user_model.dart';
+import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/user_repository.dart';
+
 import '../../../routes/app_pages.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -24,13 +28,42 @@ class HomeView extends GetView<HomeController> {
         elevation: 0,
         actions: [
           Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 10.0,
+              horizontal: 8.0,
+            ),
+            child: OutlinedButton.icon(
+              onPressed: () => Get.toNamed(Routes.WORLD_CHAT),
+              icon: const Icon(
+                Icons.public,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              label: const Text(
+                'World Chat',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.only(right: 16.0),
             child: GestureDetector(
               onTap: () => Get.toNamed(Routes.PROFILE),
               child: Obx(() {
-                final user = controller.user.value;
+                final user = controller.userModel.value;
                 return CustomNetworkImage(
-                  imageUrl: user?.photoURL,
+                  imageUrl: user?.photoUrl,
                   width: 36,
                   height: 36,
                   shape: BoxShape.circle,
@@ -111,7 +144,7 @@ class HomeView extends GetView<HomeController> {
         () => controller.selectedIndex.value != 2
             ? FloatingActionButton(
                 onPressed: controller.startNewChat,
-                child: const Icon(Icons.edit),
+                child: const Icon(Icons.edit, color: AppColors.text),
               )
             : const SizedBox.shrink(),
       ),
@@ -127,17 +160,48 @@ class ChatRoomItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (room.name != null && room.thumb != null) {
+      return _buildItem(context, room.name!, room.thumb);
+    }
+
+    final AuthRepository authRepo = Get.find<AuthRepository>();
+    final currentUid = authRepo.currentUser?.uid ?? '';
+    final users = room.users ?? [];
+    final otherUid = users.firstWhere(
+      (id) => id != currentUid,
+      orElse: () => currentUid,
+    );
+
+    return StreamBuilder<UserModel?>(
+      stream: Get.find<UserRepository>().getUserStream(otherUid),
+      builder: (context, snapshot) {
+        final otherUser = snapshot.data;
+        final name =
+            room.name ??
+            otherUser?.name ??
+            (room.id != null && room.id!.length >= 4
+                ? 'Chat Room ${room.id!.substring(0, 4)}...'
+                : 'Chat Room');
+        final thumb = room.thumb ?? otherUser?.photoUrl;
+        return _buildItem(context, name, thumb);
+      },
+    );
+  }
+
+  Widget _buildItem(BuildContext context, String name, String? thumb) {
     return ListTile(
       leading: CustomNetworkImage(
-        imageUrl: room.thumb,
+        imageUrl: thumb,
         width: 48,
         height: 48,
         shape: BoxShape.circle,
         backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-        errorWidget: Icon(Icons.person, color: AppColors.primary),
+        errorWidget: const Icon(Icons.person, color: AppColors.primary),
       ),
       title: Text(
-        room.name ?? 'Chat Room ${room.id!.substring(0, 4)}...',
+        name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       subtitle: Text(

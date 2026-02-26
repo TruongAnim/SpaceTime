@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 
 import '../../../core/values/app_colors.dart';
+import '../../../core/utils/app_dialog.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../data/repositories/chat_repository.dart';
 import '../../../routes/app_pages.dart';
@@ -62,10 +63,8 @@ class ChatInfoController extends GetxController {
     final TextEditingController nameController = TextEditingController(
       text: room.value.name,
     );
-    Get.defaultDialog(
+    AppDialog.show(
       title: "Edit Chat Name",
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(color: AppColors.text),
       content: TextField(
         controller: nameController,
         style: const TextStyle(color: AppColors.text),
@@ -96,12 +95,9 @@ class ChatInfoController extends GetxController {
     final userModel = _homeController.userModel.value;
 
     if (userModel?.pin == null || userModel!.pin!.isEmpty) {
-      Get.defaultDialog(
+      AppDialog.show(
         title: "Set PIN Required",
         middleText: "You need to set a PIN to lock chats.",
-        backgroundColor: AppColors.surface,
-        titleStyle: const TextStyle(color: AppColors.text),
-        middleTextStyle: const TextStyle(color: AppColors.textSecondary),
         textConfirm: "Set PIN",
         confirmTextColor: Colors.white,
         buttonColor: AppColors.primary,
@@ -151,16 +147,10 @@ class ChatInfoController extends GetxController {
   }
 
   void deleteChat() {
-    Get.defaultDialog(
+    AppDialog.show(
       title: "Delete Chat",
       middleText:
           "Are you sure you want to delete this chat room? This action cannot be undone.",
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(
-        color: AppColors.text,
-        fontWeight: FontWeight.bold,
-      ),
-      middleTextStyle: const TextStyle(color: AppColors.textSecondary),
       textCancel: "Cancel",
       textConfirm: "Delete",
       confirmTextColor: Colors.white,

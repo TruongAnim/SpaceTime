@@ -3,21 +3,38 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/user_repository.dart';
+import '../../../data/models/user_model.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/controllers/file_upload_controller.dart';
+import '../../../core/values/app_colors.dart';
+import '../../../core/utils/app_dialog.dart';
+import 'package:flutter/material.dart';
 
 class ProfileController extends GetxController {
   final AuthRepository _authRepository = Get.find<AuthRepository>();
+  final UserRepository _userRepository = Get.find<UserRepository>();
 
-  final user = Rxn<User>();
+  final user = Rxn<UserModel>();
+  final firebaseUser = Rxn<User>();
 
   @override
   void onInit() {
     super.onInit();
-    user.value = _authRepository.currentUser;
-    // Listen to auth changes in case user updates profile elsewhere or re-authenticates
+    final cUser = _authRepository.currentUser;
+    firebaseUser.value = cUser;
+
+    if (cUser != null) {
+      user.bindStream(_userRepository.getUserStream(cUser.uid));
+    }
+
     _authRepository.authStateChanges.listen((u) {
-      user.value = u;
+      firebaseUser.value = u;
+      if (u != null) {
+        user.bindStream(_userRepository.getUserStream(u.uid));
+      } else {
+        user.value = null;
+      }
     });
   }
 
@@ -32,24 +49,74 @@ class ProfileController extends GetxController {
     Get.snackbar('Settings', 'Settings feature coming soon');
   }
 
+  void editName() {
+    final TextEditingController nameController = TextEditingController(
+      text: user.value?.name ?? '',
+    );
+
+    AppDialog.show(
+      title: 'Edit Name',
+      content: TextField(
+        controller: nameController,
+        style: const TextStyle(color: AppColors.text),
+        decoration: InputDecoration(
+          hintText: 'Enter new name',
+          hintStyle: const TextStyle(color: AppColors.textSecondary),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          filled: true,
+          fillColor: AppColors.inputBackground,
+        ),
+      ),
+      textConfirm: 'Save',
+      confirmTextColor: Colors.white,
+      buttonColor: AppColors.primary,
+      textCancel: 'Cancel',
+      cancelTextColor: AppColors.textSecondary,
+      onConfirm: () async {
+        final newName = nameController.text.trim();
+        if (newName.isNotEmpty) {
+          Get.back(); // close dialog
+
+          final currentUserModel = user.value;
+          if (currentUserModel != null) {
+            currentUserModel.name = newName;
+            await _userRepository.saveUser(currentUserModel);
+          }
+
+          if (firebaseUser.value != null) {
+            await firebaseUser.value!.updateDisplayName(newName);
+            await firebaseUser.value!.reload();
+          }
+        }
+      },
+    );
+  }
+
   void pickAndUploadAvatar() async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
-    if (image != null) {
+    if (image != null && firebaseUser.value != null) {
       final File file = File(image.path);
       String path =
-          'user_avatars/${user.value!.uid}/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
+          'user_avatars/${firebaseUser.value!.uid}/${DateTime.now().millisecondsSinceEpoch}_${image.name}';
 
       final FileUploadController fileUploadController =
           Get.find<FileUploadController>();
 
       String? downloadUrl = await fileUploadController.uploadFile(file, path);
 
-      if (downloadUrl != null) {
-        await user.value!.updatePhotoURL(downloadUrl);
-        await user.value!.reload();
-        user.value = _authRepository.currentUser;
+      if (downloadUrl != null && firebaseUser.value != null) {
+        // Update Firebase Auth (optional, keep it in sync if needed elsewhere, but we only use UserModel)
+        await firebaseUser.value!.updatePhotoURL(downloadUrl);
+        await firebaseUser.value!.reload();
+
+        // Update UserModel
+        final currentUserModel = user.value;
+        if (currentUserModel != null) {
+          currentUserModel.photoUrl = downloadUrl;
+          await _userRepository.saveUser(currentUserModel);
+        }
       }
     }
   }

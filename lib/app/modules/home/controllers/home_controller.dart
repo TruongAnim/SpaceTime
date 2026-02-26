@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/values/app_colors.dart';
+import '../../../core/utils/app_dialog.dart';
 import '../../../data/models/chat_room_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/auth_repository.dart';
@@ -50,18 +51,14 @@ class HomeController extends GetxController {
     chatRooms.bindStream(
       _chatRepository.getChatRooms(_authRepository.currentUser!.uid),
     );
-    _loadUserModel();
+    _loadUserModelStrem();
   }
 
-  void _loadUserModel() async {
+  void _loadUserModelStrem() {
     final uid = _authRepository.currentUser?.uid;
     if (uid != null) {
       final UserRepository userRepository = Get.find<UserRepository>();
-      // Use getUser and bind it if possible, but for now just fetch.
-      // Ideally we should listen to changes if we want real-time updates for PIN.
-      // But user_repository.dart shows getUser returns Future.
-      // So let's fetch it. When we set PIN we will update this local state too.
-      userModel.value = await userRepository.getUser(uid);
+      userModel.bindStream(userRepository.getUserStream(uid));
     }
   }
 
@@ -82,12 +79,9 @@ class HomeController extends GetxController {
   }
 
   void _showSetPinDialog() {
-    Get.defaultDialog(
+    AppDialog.show(
       title: "Set PIN",
       middleText: "You need to set a PIN to access locked chats.",
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(color: AppColors.text),
-      middleTextStyle: const TextStyle(color: AppColors.textSecondary),
       textConfirm: "Set PIN",
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primary,
@@ -97,8 +91,6 @@ class HomeController extends GetxController {
           () => SetPinView(
             onSuccess: () async {
               Get.back(); // Back from SetPinView
-              // Refresh user model to get the new PIN
-              _loadUserModel();
               isUnlocked.value = true;
               selectedIndex.value = 2;
             },
@@ -109,12 +101,9 @@ class HomeController extends GetxController {
   }
 
   void _showLockDialog() {
-    Get.defaultDialog(
+    AppDialog.show(
       title: "Locked Chats",
       middleText: "Enter PIN to access locked chats.",
-      backgroundColor: AppColors.surface,
-      titleStyle: const TextStyle(color: AppColors.text),
-      middleTextStyle: const TextStyle(color: AppColors.textSecondary),
       textConfirm: "Unlock",
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primary,
@@ -168,7 +157,6 @@ class HomeController extends GetxController {
             unreadCount: {currentUid: 0},
             name: name,
             thumb: thumb,
-            targetUserId: currentUid, // It's a self chat
           );
 
           await _chatRepository.createChatRoom(newRoom);

@@ -7,6 +7,9 @@ import 'package:intl/intl.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../routes/app_pages.dart';
 import '../../common/widgets/custom_network_image.dart';
+import '../../common/widgets/chat_input_area.dart';
+import '../../common/widgets/chat_action_menu.dart';
+import '../../common/widgets/chat_edit_dialog.dart';
 
 class ChatView extends GetView<ChatController> {
   const ChatView({super.key});
@@ -16,13 +19,18 @@ class ChatView extends GetView<ChatController> {
       appBar: AppBar(
         title: Obx(() {
           final room = controller.chatRoom.value;
+          final otherUser = controller.otherUser.value;
+
+          final thumb = room?.thumb ?? otherUser?.photoUrl;
+          final name = room?.name ?? otherUser?.name ?? 'Chat';
+
           return Row(
             children: [
-              if (room?.thumb != null)
+              if (thumb != null)
                 Padding(
                   padding: const EdgeInsets.only(right: 8.0),
                   child: CustomNetworkImage(
-                    imageUrl: room!.thumb,
+                    imageUrl: thumb,
                     width: 32,
                     height: 32,
                     shape: BoxShape.circle,
@@ -31,7 +39,15 @@ class ChatView extends GetView<ChatController> {
                         const SizedBox.shrink(), // Don't show error icon in title if fails
                   ),
                 ),
-              Text(room?.name ?? 'Chat'),
+              SizedBox(
+                width: Get.width * 0.5,
+                child: Text(
+                  name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           );
         }),
@@ -55,68 +71,84 @@ class ChatView extends GetView<ChatController> {
         children: [
           Expanded(
             child: Obx(() {
+              // Read these outside itemBuilder so Obx tracks their changes!
+              final room = controller.chatRoom.value;
+              final otherUser = controller.otherUser.value;
+              final selectedMsgId = controller.selectedMessage.value?.id;
+
               return ListView.builder(
                 reverse: true,
                 itemCount: controller.messages.length,
                 itemBuilder: (context, index) {
                   final message = controller.messages[index];
                   final isMe = message.senderId == controller.currentUserId;
-                  return MessageBubble(message: message, isMe: isMe);
+                  final avatarUrl = room?.thumb ?? otherUser?.photoUrl;
+                  final isSelected = selectedMsgId == message.id;
+
+                  return GestureDetector(
+                    onLongPress: () =>
+                        controller.toggleMessageSelection(message),
+                    child: Container(
+                      color: isSelected
+                          ? AppColors.primary.withValues(alpha: 0.2)
+                          : Colors.transparent,
+                      child: MessageBubble(
+                        message: message,
+                        isMe: isMe,
+                        avatarUrl: avatarUrl,
+                      ),
+                    ),
+                  );
                 },
               );
             }),
           ),
-          _buildInputArea(context),
+          Obx(
+            () => controller.selectedMessage.value != null
+                ? _buildActionMenu(context)
+                : _buildInputArea(context),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildInputArea(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-      color: AppColors.surface,
-      child: SafeArea(
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.attach_file, color: AppColors.primary),
-              onPressed: controller.pickFile,
-            ),
-            IconButton(
-              icon: const Icon(Icons.image, color: AppColors.primary),
-              onPressed: controller.pickImage,
-            ),
-            Expanded(
-              child: TextField(
-                controller: controller.textController,
-                style: const TextStyle(color: AppColors.text),
-                decoration: InputDecoration(
-                  hintText: 'Type a message...',
-                  hintStyle: const TextStyle(color: AppColors.textSecondary),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.inputBackground,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                ),
-                onSubmitted: (val) => controller.sendMessage(content: val),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.send, color: AppColors.primary),
-              onPressed: () => controller.sendMessage(
-                content: controller.textController.text,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return ChatInputArea(
+      textController: controller.textController,
+      onPickFile: controller.pickFile,
+      onPickImage: controller.pickImage,
+      onSendMessage: () =>
+          controller.sendMessage(content: controller.textController.text),
+    );
+  }
+
+  Widget _buildActionMenu(BuildContext context) {
+    final msg = controller.selectedMessage.value;
+    if (msg == null) return const SizedBox.shrink();
+
+    final isMe = msg.senderId == controller.currentUserId;
+    final isText = msg.type == null || msg.type == MessageType.text;
+
+    return ChatActionMenu(
+      isMe: isMe,
+      isText: isText,
+      onCopy: controller.copySelectedMessage,
+      onEdit: () {
+        showChatEditDialog(
+          initialText: msg.content ?? '',
+          onCancel: controller.unselectMessage,
+          onUpdate: (newContent) async {
+            if (newContent.isNotEmpty) {
+              await controller.updateSelectedMessage(newContent);
+            } else {
+              controller.unselectMessage();
+            }
+          },
+        );
+      },
+      onDelete: controller.deleteSelectedMessage,
+      onClose: controller.unselectMessage,
     );
   }
 }
@@ -124,8 +156,14 @@ class ChatView extends GetView<ChatController> {
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
   final bool isMe;
+  final String? avatarUrl;
 
-  const MessageBubble({super.key, required this.message, required this.isMe});
+  const MessageBubble({
+    super.key,
+    required this.message,
+    required this.isMe,
+    this.avatarUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -133,31 +171,64 @@ class MessageBubble extends StatelessWidget {
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxWidth: MediaQuery.of(context).size.width * 0.8,
         ),
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        decoration: BoxDecoration(
-          color: isMe ? AppColors.chatBubbleMe : AppColors.chatBubbleOther,
-          borderRadius: BorderRadius.circular(16).copyWith(
-            bottomRight: isMe ? Radius.zero : const Radius.circular(16),
-            bottomLeft: !isMe ? Radius.zero : const Radius.circular(16),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: isMe
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
           children: [
-            _buildContent(context),
-            const SizedBox(height: 4),
-            if (message.createdAt != null)
-              Text(
-                _formatTime(message.createdAt!),
-                style: TextStyle(
-                  color: AppColors.text.withValues(alpha: 0.6),
-                  fontSize: 10,
+            if (!isMe) ...[
+              CustomNetworkImage(
+                imageUrl: avatarUrl,
+                width: 32,
+                height: 32,
+                shape: BoxShape.circle,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                errorWidget: const Icon(
+                  Icons.person,
+                  size: 20,
+                  color: AppColors.primary,
                 ),
               ),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: isMe
+                      ? AppColors.chatBubbleMe
+                      : AppColors.chatBubbleOther,
+                  borderRadius: BorderRadius.circular(16).copyWith(
+                    bottomRight: isMe ? Radius.zero : const Radius.circular(16),
+                    bottomLeft: !isMe ? Radius.zero : const Radius.circular(16),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildContent(context),
+                    const SizedBox(height: 4),
+                    if (message.createdAt != null)
+                      Text(
+                        _formatTime(message.createdAt!),
+                        style: TextStyle(
+                          color: AppColors.text.withValues(alpha: 0.6),
+                          fontSize: 10,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
