@@ -30,18 +30,38 @@ class WorldChatView extends GetView<WorldChatController> {
         children: [
           Expanded(
             child: Obx(() {
+              final selectedMsgId = controller.selectedMessage.value?.id;
+
               return ListView.builder(
                 reverse: true,
                 itemCount: controller.messages.length,
                 itemBuilder: (context, index) {
                   final message = controller.messages[index];
                   final isMe = message.senderId == controller.currentUserId;
-                  return WorldChatMessageBubble(message: message, isMe: isMe);
+                  final isSelected = selectedMsgId == message.id;
+
+                  return GestureDetector(
+                    onLongPress: () =>
+                        controller.toggleMessageSelection(message),
+                    child: Container(
+                      color: isSelected
+                          ? AppColors.primary.withValues(alpha: 0.2)
+                          : Colors.transparent,
+                      child: WorldChatMessageBubble(
+                        message: message,
+                        isMe: isMe,
+                      ),
+                    ),
+                  );
                 },
               );
             }),
           ),
-          _buildInputArea(context),
+          Obx(
+            () => controller.selectedMessage.value != null
+                ? _buildActionMenu(context)
+                : _buildInputArea(context),
+          ),
         ],
       ),
     );
@@ -66,8 +86,12 @@ class WorldChatView extends GetView<WorldChatController> {
               child: TextField(
                 controller: controller.textController,
                 style: const TextStyle(color: AppColors.text),
+                keyboardType: TextInputType.multiline,
+                maxLines: 5,
+                minLines: 1,
+                textInputAction: TextInputAction.newline,
                 decoration: InputDecoration(
-                  hintText: 'Type a message globally...',
+                  hintText: 'Type a message...',
                   hintStyle: const TextStyle(color: AppColors.textSecondary),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
@@ -91,6 +115,130 @@ class WorldChatView extends GetView<WorldChatController> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildActionMenu(BuildContext context) {
+    final msg = controller.selectedMessage.value;
+    if (msg == null) return const SizedBox.shrink();
+
+    final isMe = msg.senderId == controller.currentUserId;
+    final isText = msg.type == null || msg.type == MessageType.text;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+      color: AppColors.surface,
+      child: SafeArea(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            if (isText)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.copy, color: AppColors.primary),
+                    onPressed: () => controller.copySelectedMessage(),
+                    tooltip: 'Copy',
+                  ),
+                  const Text(
+                    'Copy',
+                    style: TextStyle(fontSize: 10, color: AppColors.primary),
+                  ),
+                ],
+              ),
+            if (isMe) ...[
+              if (isText)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit, color: AppColors.primary),
+                      onPressed: () {
+                        _showEditDialog(context, msg.content ?? '');
+                      },
+                      tooltip: 'Edit',
+                    ),
+                    const Text(
+                      'Edit',
+                      style: TextStyle(fontSize: 10, color: AppColors.primary),
+                    ),
+                  ],
+                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => controller.deleteSelectedMessage(),
+                    tooltip: 'Delete',
+                  ),
+                  const Text(
+                    'Delete',
+                    style: TextStyle(fontSize: 10, color: Colors.red),
+                  ),
+                ],
+              ),
+            ],
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                  onPressed: () => controller.unselectMessage(),
+                  tooltip: 'Close',
+                ),
+                const Text(
+                  'Close',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEditDialog(BuildContext context, String initialText) {
+    final TextEditingController editController = TextEditingController(
+      text: initialText,
+    );
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Edit Message'),
+        content: TextField(
+          controller: editController,
+          decoration: const InputDecoration(hintText: 'Enter new message'),
+          autofocus: true,
+          maxLines: null,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back();
+              controller.unselectMessage();
+            },
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final newContent = editController.text.trim();
+              if (newContent.isNotEmpty) {
+                await controller.updateSelectedMessage(newContent);
+              } else {
+                controller.unselectMessage();
+              }
+              Get.back();
+            },
+            child: const Text('Update'),
+          ),
+        ],
       ),
     );
   }

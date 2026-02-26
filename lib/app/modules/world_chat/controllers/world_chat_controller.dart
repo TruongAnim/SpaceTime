@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -27,6 +28,53 @@ class WorldChatController extends GetxController {
   final messages = <WorldChatMessageModel>[].obs;
   final textController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
+
+  final Rxn<WorldChatMessageModel> selectedMessage =
+      Rxn<WorldChatMessageModel>();
+
+  void toggleMessageSelection(WorldChatMessageModel message) {
+    if (selectedMessage.value?.id == message.id) {
+      selectedMessage.value = null;
+    } else {
+      selectedMessage.value = message;
+    }
+  }
+
+  void unselectMessage() {
+    selectedMessage.value = null;
+  }
+
+  Future<void> copySelectedMessage() async {
+    final msg = selectedMessage.value;
+    if (msg != null && msg.content != null) {
+      if (msg.type == null || msg.type == MessageType.text) {
+        await Clipboard.setData(ClipboardData(text: msg.content!));
+        Get.snackbar(
+          'Copied',
+          'Message copied to clipboard',
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 2),
+        );
+      }
+    }
+    unselectMessage();
+  }
+
+  Future<void> deleteSelectedMessage() async {
+    final msg = selectedMessage.value;
+    if (msg != null && msg.id != null) {
+      await _worldChatRepository.deleteMessage(msg.id!);
+    }
+    unselectMessage();
+  }
+
+  Future<void> updateSelectedMessage(String newContent) async {
+    final msg = selectedMessage.value;
+    if (msg != null && msg.id != null) {
+      await _worldChatRepository.updateMessage(msg.id!, newContent);
+    }
+    unselectMessage();
+  }
 
   @override
   void onInit() {
